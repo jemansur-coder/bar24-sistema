@@ -21,6 +21,23 @@ Primeiro acesso: a tela pede "Quem está usando?" e o PIN. Os usuários e PINs d
 
 ## O que mudou nesta versão
 
+### 0. Anúncios no tablet da mesa (vitrine)
+
+O tablet fixo da mesa (`#mesa-<id>?quiosque=1`) agora alterna entre três modos:
+
+| Modo | Quando | O que aparece |
+|---|---|---|
+| **Vitrine** | ao ligar o tablet e depois de **10 s** sem tocar na tela | tela dividida: carrossel de anúncios de empresas parceiras (deitado: à esquerda; em pé: em cima) e o painel do bar com o botão grande **Ver cardápio e pedir**, Chamar garçom, Minha conta e o andamento dos pedidos |
+| **Uso** | o cliente tocou em Ver cardápio / Minha conta | sistema da mesa em tela cheia, como antes. Não volta para a vitrine com uma janela aberta (ex.: Pix) ou com alguém digitando. O carrinho fica guardado |
+| **Descanso** | depois de **2 voltas** no carrossel sem ninguém mexer | tela preta com o logo pequeno mudando de lugar; no Fully Kiosk o brilho também baixa (`fully.setScreenBrightness`). Um toque e volta a vitrine. O carrinho esquecido é limpo |
+
+- Cada anúncio tem QR Code (ex.: WhatsApp do anunciante). Tocar no anúncio abre o QR grande e conta um "toque".
+- O primeiro anúncio é da **MindNext** ("Transforme sua ideia em sistema", paleta e logo da MindNext). Os outros três são exemplos fictícios para a demonstração.
+- **Gestão → Anúncios do tablet** (`#anuncios`, dono e gerente): cadastro com prévia ao vivo (modelo com cores prontas ou arte pronta 16:10 enviada pela empresa), valor por mês, data de término, ordem do carrossel, pausar, e os números para cobrar o anunciante (exibições e toques por dia, últimos 30 dias). Também ficam lá os tempos: segundos parado, segundos por anúncio e voltas antes de descansar.
+- `?vitrine=1` força a vitrine fora do quiosque (para mostrar no computador). Só o tablet em quiosque conta exibições.
+
+Código: `src/anuncios.jsx` (carrossel, slide, descanso), `src/anunciosDados.js` (anúncios de exemplo, configuração, cálculos), `src/pages/Anuncios.jsx` (gestão), `src/pages/Cliente.jsx` (`ClienteMesa`: modos e tempo parado), ações `A.salvarAnuncio / excluirAnuncio / moverAnuncio / configAnuncios / contarAnuncio` em `src/store.jsx`. Dados em `s.anuncios` e `s.config.anuncios`.
+
 ### 1. Sinuca cobrada POR FICHA, com controle separado por mesa (o mais importante)
 
 Sinuca **não é por tempo**. Cada ficha vale uma partida (preço em `config.precoFicha`, padrão R$ 2,00, editável pelo dono/gerente na tela Jogos). Cada mesa de sinuca tem o próprio controle:
@@ -68,6 +85,7 @@ src/
   store.jsx           estado global (localStorage) e TODAS as ações (objeto A)
   sinuca.js           regras e relatórios da sinuca por ficha
   seed.js             dados de exemplo, usuários, cardápio, mesas
+  anuncios.jsx        vitrine do tablet da mesa (carrossel de anúncios e descanso)
   sessao.jsx          login por PIN, permissões por papel, usePinGestor
   integracoes/        pagamento.js (maquininha/Pix) e BotaoPOS.jsx
   pages/              uma tela por arquivo (Caixa, Garcom, Jogos, SinucaControle, Parede, Cliente...)
@@ -75,7 +93,7 @@ src/
 
 ## Rotas
 
-Equipe: `#` dashboard · `#caixa` · `#salao` · `#turno` · `#garcom` · `#cozinha` · `#jogos` · `#parede` · `#qrcodes` · `#produtos` · `#estoque` · `#fornecedores` · `#clientes` · `#financeiro` · `#relatorio` · `#usuarios`
+Equipe: `#` dashboard · `#caixa` · `#salao` · `#turno` · `#garcom` · `#cozinha` · `#jogos` · `#parede` · `#qrcodes` · `#produtos` · `#anuncios` · `#estoque` · `#fornecedores` · `#clientes` · `#financeiro` · `#relatorio` · `#usuarios`
 Cliente / aparelhos fixos: `#mesa-<id>` (QR e tablet da mesa, `?quiosque=1` no tablet) · `#fila` · `#parede-<mesa>` (TV de cada mesa de jogo, ex.: `#parede-sinuca-1`)
 
 ## Para produção (próximos passos)

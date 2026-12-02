@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ehFicha, novaSessaoFicha, precoFicha, saldoFichas, ultimaConferencia, usadasDesde } from './sinuca.js';
+import { anunciosComHistorico, CONFIG_ANUNCIOS, diaHoje } from './anunciosDados.js';
 import { seed, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
 
 const NOVOS_USUARIOS = [
@@ -58,12 +59,16 @@ function load() {
       completarInsumos(s.insumos);
       if (!s.movsEstoque) { const h = historicoEstoque(s.insumos); s.movsEstoque = h.movs; s.contagens = h.contagens; s.alertasEstoque = h.alertas; }
       if (s.config.limiteDivergencia == null) s.config.limiteDivergencia = 20;
+      // anúncios do tablet da mesa (carrossel quando o tablet fica parado)
+      if (!s.anuncios) s.anuncios = anunciosComHistorico();
+      if (!s.config.anuncios) s.config.anuncios = { ...CONFIG_ANUNCIOS };
       s.produtos.forEach((p) => { if (p.descricao === undefined) p.descricao = DESCRICOES[p.id] || ''; });
       return s;
     }
   } catch (e) { /* sem storage */ }
-  return seed();
+  return comAnuncios(seed());
 }
+const comAnuncios = (s) => ({ ...s, anuncios: anunciosComHistorico(), config: { ...s.config, anuncios: { ...CONFIG_ANUNCIOS } } });
 function save(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ignora */ }
 }
@@ -88,7 +93,7 @@ export function StoreProvider({ children }) {
     return r;
   }, []);
 
-  const reset = useCallback(() => { const s = seed(); ref.current = s; setState(s); save(s); }, []);
+  const reset = useCallback(() => { const s = comAnuncios(seed()); ref.current = s; setState(s); save(s); }, []);
 
   return <Ctx.Provider value={{ s: state, act, reset }}>{children}</Ctx.Provider>;
 }
@@ -647,5 +652,31 @@ export const A = {
       A.alertaEstoque(d, 'divergencia', `Contagem do turno de ${ct.turno}: faltaram ` + ruins.map((x) => { const i = d.insumos.find((k) => k.id === x.insumoId); return i.garrafaMl ? Math.round(-x.dif / i.doseMl) + ' doses de ' + i.nome : -x.dif + ' ' + i.nome; }).join(', '), ruins.reduce((a, x) => a + x.valor, 0));
     }
     return ct.id;
+  },
+
+  // ---- anúncios do tablet da mesa ----
+  salvarAnuncio(d, an) {
+    const k = d.anuncios.findIndex((x) => x.id === an.id);
+    if (k >= 0) d.anuncios[k] = { ...d.anuncios[k], ...an }; else d.anuncios.push({ ...an, stats: {} });
+    A.log(d, (k >= 0 ? 'Anúncio alterado: ' : 'Anúncio novo: ') + an.empresa);
+  },
+  excluirAnuncio(d, id) {
+    const a = d.anuncios.find((x) => x.id === id); if (!a) return;
+    d.anuncios = d.anuncios.filter((x) => x.id !== id);
+    A.log(d, 'Anúncio excluído: ' + a.empresa);
+  },
+  moverAnuncio(d, id, dir) {
+    const k = d.anuncios.findIndex((x) => x.id === id); const j = k + dir;
+    if (k < 0 || j < 0 || j >= d.anuncios.length) return;
+    [d.anuncios[k], d.anuncios[j]] = [d.anuncios[j], d.anuncios[k]];
+  },
+  configAnuncios(d, cfg) { d.config.anuncios = { ...d.config.anuncios, ...cfg }; },
+  // tipo 0 = exibição no tablet, 1 = toque do cliente no anúncio
+  contarAnuncio(d, id, tipo = 0) {
+    const a = d.anuncios.find((x) => x.id === id); if (!a) return;
+    const dia = diaHoje(); a.stats = a.stats || {};
+    const v = a.stats[dia] || [0, 0]; v[tipo] += 1; a.stats[dia] = v;
+    // guarda só os últimos 90 dias
+    const dias = Object.keys(a.stats).sort(); if (dias.length > 90) dias.slice(0, dias.length - 90).forEach((x) => delete a.stats[x]);
   },
 };

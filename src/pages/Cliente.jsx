@@ -4,6 +4,7 @@ import { CATEGORIAS } from '../seed.js';
 import { Logo, Modal, TemaBtn, bip } from '../ui.jsx';
 import { QR } from '../qr.jsx';
 import { FotoProduto } from '../fotos.jsx';
+import { Repouso, Vitrine } from '../anuncios.jsx';
 
 // Telas do CLIENTE, abertas pelo QR Code da mesa (#mesa-m5) ou da fila de jogos (#fila).
 // Pensadas para celular.
@@ -26,10 +27,9 @@ function Topo({ titulo, sub }) {
   );
 }
 
-function Cardapio({ mesa }) {
+function Cardapio({ mesa, carrinho, setCarrinho }) {
   const { s, act } = useStore();
   const [cat, setCat] = useState(CATEGORIAS[0]);
-  const [carrinho, setCarrinho] = useState({});
   const [enviado, setEnviado] = useState('');
   const pend = s.chamados.filter((c) => c.mesaId === mesa.id && !c.atendido);
   const itens = Object.entries(carrinho).filter(([pid, q]) => q > 0 && !s.produtos.find((p) => p.id === pid)?.esgotado);
@@ -262,6 +262,8 @@ function Despedida({ mesa }) {
 // Tablet fixo da mesa (modo quiosque, ex.: Fully Kiosk apontando para #mesa-<id>?quiosque=1):
 // sem link para o sistema, volta sozinho ao cardápio depois de 2 min parado e mantém a tela acesa.
 export const emQuiosque = () => { try { return /quiosque|kiosk/i.test(window.location.search + window.location.hash) || /Fully/i.test(navigator.userAgent); } catch (e) { return false; } };
+// vitrine com anúncios: no tablet em quiosque, ou à força com ?vitrine=1 (demonstração)
+const comVitrine = () => { try { return emQuiosque() || /vitrine=1/.test(window.location.hash + window.location.search); } catch (e) { return false; } };
 function useQuiosque(voltar) {
   useEffect(() => {
     if (!emQuiosque()) return undefined;
@@ -277,21 +279,83 @@ function useQuiosque(voltar) {
   }, []);
 }
 
+// Tablet em uso fica em tela cheia; parado por alguns segundos, volta para a vitrine.
+// Não volta enquanto há uma janela aberta (ex.: pagando no Pix) ou alguém digitando.
+const EVENTOS_USO = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'input', 'touchmove'];
+function useOcioso(ligado, segundos, onOcioso) {
+  useEffect(() => {
+    if (!ligado) return undefined;
+    let t;
+    const ocupado = () => !!document.querySelector('.overlay') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    const checar = () => { if (ocupado()) armar(); else onOcioso(); };
+    const armar = () => { clearTimeout(t); t = setTimeout(checar, segundos * 1000); };
+    EVENTOS_USO.forEach((ev) => window.addEventListener(ev, armar, { passive: true, capture: true }));
+    armar();
+    return () => { clearTimeout(t); EVENTOS_USO.forEach((ev) => window.removeEventListener(ev, armar, { capture: true })); };
+  }, [ligado, segundos]);
+}
+
+// Painel do bar na vitrine: o botão do cardápio é o maior da tela.
+function PainelCasa({ mesa, carrinho, abrir }) {
+  const { s, act } = useStore();
+  const [aviso, setAviso] = useState('');
+  const noCarrinho = Object.entries(carrinho).filter(([pid, q]) => q > 0 && s.produtos.some((p) => p.id === pid)).reduce((a, [, q]) => a + q, 0);
+  const chamado = s.chamados.some((c) => c.mesaId === mesa.id && !c.atendido);
+  const chamar = () => { act((d) => A.chamarGarcom(d, { mesaId: mesa.id, motivo: 'garcom' })); setAviso('O garçom foi chamado, já está vindo.'); setTimeout(() => setAviso(''), 6000); };
+  return (
+    <div className="casa">
+      <div className="row between">
+        <div className="row" style={{ gap: 12 }}>
+          <Logo size={52} />
+          <div className="col" style={{ gap: 0 }}><b className="display" style={{ fontSize: 24 }}>{s.config.nomeBar}</b><span className="small muted">Aberto 24 horas</span></div>
+        </div>
+        <span className="casa-mesa">{mesa.nome}</span>
+      </div>
+      <div className="col casa-meio" style={{ gap: 14 }}>
+        <Despedida mesa={mesa} />
+        <b className="display casa-tit">Peça direto por aqui, sem esperar.</b>
+        <span className="muted">Os pratos vão para a cozinha e as bebidas para o bar.</span>
+        <SeusPedidos mesa={mesa} />
+        {(aviso || chamado) && <div className="card tight" style={{ borderColor: 'var(--ok)', background: 'var(--ok-soft)' }}><b className="ok">{aviso || 'Garçom chamado, já está vindo.'}</b></div>}
+      </div>
+      <div className="col" style={{ gap: 10 }}>
+        <button type="button" className="btn primary casa-cardapio" onClick={() => abrir('cardapio')}>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z" /><path d="M18 20h2V7" /><path d="M8 9h6M8 13h6" /></svg>
+          {noCarrinho ? `Continuar pedido · ${noCarrinho} ${noCarrinho > 1 ? 'itens' : 'item'}` : 'Ver cardápio e pedir'}
+        </button>
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <button type="button" className="btn big" onClick={chamar} disabled={chamado}>Chamar garçom</button>
+          <button type="button" className="btn big" onClick={() => abrir('conta')}>Minha conta</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ClienteMesa({ mesaId }) {
   const { s } = useStore();
   const [aba, setAba] = useState('cardapio');
+  const [carrinho, setCarrinho] = useState({});
+  const vitrine = comVitrine();
+  // vitrine (anúncios + atalho do cardápio) → uso (tela cheia) → parado → vitrine → voltas → repouso
+  const [modo, setModo] = useState(vitrine ? 'vitrine' : 'uso');
+  const cfgAn = s.config.anuncios || {};
   useQuiosque(() => { setAba('cardapio'); window.scrollTo({ top: 0 }); });
+  useOcioso(vitrine && modo === 'uso', cfgAn.ociosoSeg || 10, () => { setModo('vitrine'); window.scrollTo({ top: 0 }); });
   const quiosque = emQuiosque();
   const mesa = s.mesasSalao.find((m) => m.id === mesaId);
   if (!mesa) return <div className="main"><div className="empty">QR Code inválido. Fale com o garçom.</div></div>;
+  const abrir = (k) => { setAba(k); setModo('uso'); window.scrollTo({ top: 0 }); };
+  if (modo === 'repouso') return <Repouso onAcordar={() => setModo('vitrine')} />;
+  if (modo === 'vitrine') return <Vitrine casa={<PainelCasa mesa={mesa} carrinho={carrinho} abrir={abrir} />} contar={quiosque} onFim={() => { setCarrinho({}); setModo('repouso'); }} />;
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', padding: '0 max(16px, env(safe-area-inset-left, 0px))', minHeight: '100vh' }}>
+    <div style={{ maxWidth: vitrine ? 760 : 480, margin: '0 auto', padding: '0 max(16px, env(safe-area-inset-left, 0px))', minHeight: '100vh' }}>
       <Topo titulo={mesa.nome} sub={s.config.nomeBar} />
       <Despedida mesa={mesa} />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6, marginBottom: 16 }}>
         {[['cardapio', 'Cardápio'], ['conta', 'Minha conta'], ['jogos', 'Jogos']].map(([k, l]) => <button key={k} type="button" className={'chip' + (aba === k ? ' on' : '')} onClick={() => setAba(k)}>{l}</button>)}
       </div>
-      {aba === 'cardapio' && <Cardapio mesa={mesa} />}
+      {aba === 'cardapio' && <Cardapio mesa={mesa} carrinho={carrinho} setCarrinho={setCarrinho} />}
       {aba === 'conta' && <Conta mesa={mesa} />}
       {aba === 'jogos' && <FilaJogos />}
       {quiosque ? <div style={{ height: 32 }} /> : <div className="small muted" style={{ textAlign: 'center', padding: 24 }}>Visão do cliente · <a href="#qrcodes">voltar ao sistema</a></div>}

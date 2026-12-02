@@ -17,6 +17,7 @@ import Financeiro from './pages/Financeiro.jsx';
 import Relatorio from './pages/Relatorio.jsx';
 import Usuarios from './pages/Usuarios.jsx';
 import QrCodes from './pages/QrCodes.jsx';
+import Anuncios from './pages/Anuncios.jsx';
 import Produtos from './pages/Produtos.jsx';
 import { ClienteFila, ClienteMesa } from './pages/Cliente.jsx';
 import { nomeMotivo } from './pages/Cozinha.jsx';
@@ -169,7 +170,7 @@ function Alertas() {
 
 const NAV = [
   ['Operação', [['', 'Dashboard'], ['caixa', 'Frente de caixa'], ['salao', 'Mapa do salão'], ['turno', 'Turno e caixa'], ['garcom', 'Garçom (tablet)'], ['cozinha', 'Cozinha'], ['jogos', 'Jogos'], ['parede', 'Telas da parede'], ['qrcodes', 'Mesas e QR Codes']]],
-  ['Gestão', [['produtos', 'Produtos e cardápio'], ['estoque', 'Estoque e compras'], ['fornecedores', 'Fornecedores'], ['clientes', 'Clientes e fiado'], ['financeiro', 'Financeiro e notas'], ['relatorio', 'Relatório do dia'], ['usuarios', 'Usuários']]],
+  ['Gestão', [['produtos', 'Produtos e cardápio'], ['anuncios', 'Anúncios do tablet'], ['estoque', 'Estoque e compras'], ['fornecedores', 'Fornecedores'], ['clientes', 'Clientes e fiado'], ['financeiro', 'Financeiro e notas'], ['relatorio', 'Relatório do dia'], ['usuarios', 'Usuários']]],
 ];
 
 function Layout({ children }) {
@@ -224,7 +225,7 @@ function Layout({ children }) {
   );
 }
 
-const PAGINAS = { '': Dashboard, caixa: Caixa, garcom: Garcom, cozinha: Cozinha, jogos: Jogos, estoque: Estoque, fornecedores: Fornecedores, clientes: Clientes, financeiro: Financeiro, relatorio: Relatorio, usuarios: Usuarios, qrcodes: QrCodes, produtos: Produtos, salao: Salao, turno: Turno };
+const PAGINAS = { '': Dashboard, caixa: Caixa, garcom: Garcom, cozinha: Cozinha, jogos: Jogos, estoque: Estoque, fornecedores: Fornecedores, clientes: Clientes, financeiro: Financeiro, relatorio: Relatorio, usuarios: Usuarios, qrcodes: QrCodes, produtos: Produtos, anuncios: Anuncios, salao: Salao, turno: Turno };
 
 function App() {
   const rota = useRota();
