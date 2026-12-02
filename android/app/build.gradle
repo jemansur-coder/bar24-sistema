@@ -13,8 +13,17 @@ android {
         minSdk 24
         targetSdk 29
         // Para cada nova versão enviada à Cielo Store: aumente versionCode e versionName.
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 2
+        versionName '0.2.0'
+    }
+
+    // Duas versões do mesmo app:
+    //  garcom: maquininha do garçom (abre #garcom)
+    //  mesa:   tablet fixo da mesa, com a vitrine de anúncios (abre #mesa-<n>?quiosque=1)
+    flavorDimensions 'uso'
+    productFlavors {
+        garcom { dimension 'uso'; applicationId 'br.com.bar24horas.garcom' }
+        mesa   { dimension 'uso'; applicationId 'br.com.bar24horas.mesa' }
     }
 
     compileOptions {
