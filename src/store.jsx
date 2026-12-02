@@ -14,6 +14,7 @@ export * from './logica.js';
 const KEY = 'bar24-dados-v1';
 const KEY_SERVIDOR = 'bar24-servidor-v1'; // cópia local do último estado confirmado pelo servidor
 const INTERVALO = 1500;
+const SERVIDOR_PADRAO = 'https://bar24-sistema.vercel.app/api';
 const Ctx = createContext(null);
 
 function load() {
@@ -30,6 +31,8 @@ function save(s) {
 // endereço da API: mesmo site por padrão; dá para apontar para outro com localStorage "bar24-api"
 function urlApi() {
   try { const u = localStorage.getItem('bar24-api'); if (u) return u.replace(/\/$/, ''); } catch (e) { /* ignora */ }
+  // dentro dos apps Android (cópia do sistema embutida no APK) o servidor é o sistema publicado
+  if (typeof location !== 'undefined' && location.hostname === 'app.bar24.local') return SERVIDOR_PADRAO;
   if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return new URL('api', location.href.split('#')[0].replace(/[^/]*$/, '')).href.replace(/\/$/, '');
   return null;
 }
