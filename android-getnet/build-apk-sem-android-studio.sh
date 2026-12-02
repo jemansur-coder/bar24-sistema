@@ -27,10 +27,17 @@ sed "s#<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">#<
 aapt2 compile --dir app/src/main/res -o "$B/tmp/res/res.zip"
 aapt2 link -I "$SDKJAR" --manifest "$B/tmp/AndroidManifest.xml" --java "$B/tmp/gen" -o "$B/tmp/base.apk" "$B/tmp/res/res.zip" \
   --rename-manifest-package "$PKG"
-echo "2/5 Compilando Java"
-javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$SDKJAR" -d "$B/tmp/classes" $(find "$B/tmp/gen" app/src/main/java -name '*.java')
+echo "2/5 Compilando Java (com o SDK GetNet de app/libs)"
+mkdir -p "$B/tmp/libs"
+for a in app/libs/*.aar; do unzip -q -o -p "$a" classes.jar > "$B/tmp/libs/$(basename "$a" .aar).jar"; done
+# o SDK GetNet é em Kotlin: precisa da biblioteca padrão do Kotlin (só kotlin/*.class e kotlin/jvm/internal, o que o SDK usa)
+KSTD=$B/kotlin-stdlib-1.9.24.jar
+[ -f "$KSTD" ] || curl -sfL -o "$KSTD" https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24.jar
+rm -rf "$B/tmp/kstd"; mkdir -p "$B/tmp/kstd"; (cd "$B/tmp/kstd" && unzip -q "../../kotlin-stdlib-1.9.24.jar" 'kotlin/*' && find kotlin -mindepth 1 -type d ! -path kotlin/jvm ! -path kotlin/jvm/internal -prune -exec rm -rf {} + && find . -type f ! -name '*.class' -delete)
+CP=$(ls "$B"/tmp/libs/*.jar | tr '\n' ':')
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$SDKJAR" -cp "$CP" -d "$B/tmp/classes" $(find "$B/tmp/gen" app/src/main/java -name '*.java')
 echo "3/5 DEX"
-"$DX" --dex --min-sdk-version=$MIN --output="$B/tmp/classes.dex" "$B/tmp/classes"
+"$DX" --dex --min-sdk-version=$MIN --output="$B/tmp/classes.dex" "$B/tmp/classes" "$B"/tmp/libs/*.jar "$B/tmp/kstd"
 (cd "$B/tmp" && cp base.apk semassinatura.apk && zip -q -j semassinatura.apk classes.dex)
 echo "4/5 Alinhando"
 zipalign -f -p 4 "$B/tmp/semassinatura.apk" "$B/tmp/alinhado.apk"

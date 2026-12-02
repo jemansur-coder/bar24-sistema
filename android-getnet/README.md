@@ -23,9 +23,9 @@ Versão **sem WebView** do app do garçom, feita para passar na certificação d
 
 **Modo teste** (ligado por padrão): a cobrança é aprovada sem abrir a GetNet, para testar fora da maquininha.
 
-## O que falta da GetNet
+## GetNet
 
-- **SDK de Hardware** (`.aar`, portal GetNet → Downloads, com login): copie para `app/libs/` e complete `GetnetSdk.java` (impressão e nº de série). Sem ele, "Imprimir conferência" mostra a prévia na tela.
+- **SDK de Hardware** `libposdigital-2.1.0-release.aar` já está em `app/libs/` e ligado em `GetnetSdk.java` (impressão e nº de série). Fora da maquininha GetNet, "Imprimir conferência" mostra a prévia na tela.
 - Conferir os nomes dos campos do deep link de pagamento (`Getnet.java`) com a documentação do portal.
 
 ## Gerar o APK

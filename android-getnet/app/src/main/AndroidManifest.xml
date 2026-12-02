@@ -9,6 +9,9 @@
     <!-- Exigência GetNet: visibilidade do serviço do SDK de Hardware -->
     <queries>
         <package android:name="com.getnet.posdigital.service" />
+        <!-- exigidos pelo SDK libposdigital 2.1.0 -->
+        <package android:name="com.usdk.apiservice" />
+        <package android:name="com.pagonxt.hal.platform" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="getnet" />

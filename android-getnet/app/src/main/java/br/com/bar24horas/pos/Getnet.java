@@ -31,7 +31,7 @@ final class Getnet {
             i.putExtra("creditType", "creditMerchant");
             i.putExtra("installments", "1");
         }
-        i.putExtra("allowPrintCurrentTransaction", false);
+        i.putExtra("allowPrintCurrentTransaction", true); // a GetNet imprime o comprovante da venda
         return i;
     }
 

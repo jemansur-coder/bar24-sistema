@@ -42,7 +42,8 @@ android {
 }
 
 dependencies {
-    // SDK de Hardware GetNet (impressora, nº de série): baixe o .aar no portal GetNet (menu Downloads)
-    // e coloque em app/libs/. Depois ative a classe GetnetSdk (veja README).
-    implementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'])
+    // SDK de Hardware GetNet (impressora, nº de série), baixado do portal GetNet (menu Downloads)
+    implementation files('libs/libposdigital-2.1.0-release.aar')
+    // o SDK é escrito em Kotlin e precisa da biblioteca padrão
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
 }

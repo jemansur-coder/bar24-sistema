@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); relogio.removeCallbacks(ciclo); relogio.postDelayed(ciclo, 4000); }
     @Override protected void onPause() { super.onPause(); relogio.removeCallbacks(ciclo); }
+    @Override protected void onDestroy() { GetnetSdk.desconectar(this); super.onDestroy(); }
 
     // ------------------------------------------------------------------ navegação
     void abrir(Tela t, boolean empilhar) {
@@ -504,8 +505,8 @@ public class MainActivity extends Activity {
     }
 
     void imprimir(final String texto) {
-        if (GetnetSdk.presente() && !modoTeste) {
-            GetnetSdk.imprimir(this, texto, new GetnetSdk.Fim() { public void pronto(boolean okImp, String msg) { if (!okImp) alerta("Impressão", msg); } });
+        if (GetnetSdk.presente()) {
+            GetnetSdk.imprimir(this, texto, new GetnetSdk.Fim() { public void pronto(boolean okImp, String msg) { if (okImp) aviso(msg); else alerta("Impressão", msg); } });
             return;
         }
         TextView t = texto(texto, 14, TEXTO, false);
