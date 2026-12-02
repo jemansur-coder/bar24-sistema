@@ -17,6 +17,11 @@ export function responder(res, status, dados) {
 // Chave do bar: se a variável BAR24_CHAVE existir no servidor, todo aparelho precisa enviá-la
 // (cabeçalho "x-bar24-chave"). Sem a variável, a API fica aberta (só para testes).
 export function autorizado(req, res) {
+  // na Vercel sem banco ligado não há onde guardar: os aparelhos continuam no modo local
+  if (process.env.VERCEL && !process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
+    responder(res, 503, { erro: 'sem-banco', mensagem: 'Banco de dados ainda não configurado na Vercel.' });
+    return false;
+  }
   const chave = process.env.BAR24_CHAVE;
   if (!chave) return true;
   const recebida = req.headers['x-bar24-chave'] || '';
