@@ -60,7 +60,8 @@ function load() {
       if (!s.movsEstoque) { const h = historicoEstoque(s.insumos); s.movsEstoque = h.movs; s.contagens = h.contagens; s.alertasEstoque = h.alertas; }
       if (s.config.limiteDivergencia == null) s.config.limiteDivergencia = 20;
       // anúncios do tablet da mesa (carrossel quando o tablet fica parado)
-      if (!s.anuncios) s.anuncios = anunciosComHistorico();
+      // troca a primeira lista de exemplo pela ordem pedida: Clínica CPX, MindNext, Mercadinho CPX, parceiro
+      if (!s.anuncios || (s.anuncios.some((a) => a.id === 'an-gelo' && a.exemplo) && !s.anuncios.some((a) => a.id === 'an-clinica-cpx'))) s.anuncios = anunciosComHistorico();
       if (!s.config.anuncios) s.config.anuncios = { ...CONFIG_ANUNCIOS };
       s.produtos.forEach((p) => { if (p.descricao === undefined) p.descricao = DESCRICOES[p.id] || ''; });
       return s;

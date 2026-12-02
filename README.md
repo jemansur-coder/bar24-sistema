@@ -32,7 +32,7 @@ O tablet fixo da mesa (`#mesa-<id>?quiosque=1`) agora alterna entre três modos:
 | **Descanso** | depois de **2 voltas** no carrossel sem ninguém mexer | tela preta com o logo pequeno mudando de lugar; no Fully Kiosk o brilho também baixa (`fully.setScreenBrightness`). Um toque e volta a vitrine. O carrinho esquecido é limpo |
 
 - Cada anúncio tem QR Code (ex.: WhatsApp do anunciante). Tocar no anúncio abre o QR grande e conta um "toque".
-- O primeiro anúncio é da **MindNext** ("Transforme sua ideia em sistema", paleta e logo da MindNext). Os outros três são exemplos fictícios para a demonstração.
+- Ordem inicial do carrossel: **Clínica CPX** e **Mercadinho CPX** (empresas dos donos), intercaladas com a **MindNext** ("Transforme sua ideia em sistema", paleta e logo da MindNext) em 2º, e um parceiro de exemplo em 4º. Contatos e logos da Clínica e do Mercadinho ainda são provisórios.
 - **Gestão → Anúncios do tablet** (`#anuncios`, dono e gerente): cadastro com prévia ao vivo (modelo com cores prontas ou arte pronta 16:10 enviada pela empresa), valor por mês, data de término, ordem do carrossel, pausar, e os números para cobrar o anunciante (exibições e toques por dia, últimos 30 dias). Também ficam lá os tempos: segundos parado, segundos por anúncio e voltas antes de descansar.
 - `?vitrine=1` força a vitrine fora do quiosque (para mostrar no computador). Só o tablet em quiosque conta exibições.
 

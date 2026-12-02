@@ -159,7 +159,7 @@ export default function Anuncios() {
                   {venc ? <span className="pill off">Vencido</span> : a.ativo ? <span className="pill ok">No ar</span> : <span className="pill off">Pausado</span>}
                   {a.exemplo && <span className="pill off">Exemplo</span>}
                 </div>
-                <span className="small muted">{a.parceiroDaCasa ? 'Parceiro do sistema' : brl(a.valorMensal) + '/mês'}{a.ate ? ' · até ' + a.ate.split('-').reverse().join('/') : ''}{!logoDoAnuncio(a) && !a.imagem ? ' · sem logo' : ''}</span>
+                <span className="small muted">{a.parceiroDaCasa ? (a.id === 'an-mindnext' ? 'Parceiro do sistema' : 'Empresa da casa') : brl(a.valorMensal) + '/mês'}{a.ate ? ' · até ' + a.ate.split('-').reverse().join('/') : ''}{!logoDoAnuncio(a) && !a.imagem ? ' · sem logo' : ''}</span>
                 <span className="small muted">{e30.toLocaleString('pt-BR')} exibições e {t30} toques em 30 dias</span>
               </div>
               <div className="row" style={{ gap: 6 }}>
