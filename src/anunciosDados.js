@@ -1,11 +1,5 @@
-import logoMindNext from './assets/mindnext.png';
-
 // Anúncios de empresas parceiras que passam no tablet da mesa quando ele fica parado.
 // O dono cadastra e cobra por mês (tela Gestão → Anúncios do tablet).
-
-// logos que vêm junto com o sistema (o anúncio guarda só a chave, assim o endereço da imagem
-// continua certo depois de uma nova versão do site)
-export const LOGOS_FIXOS = { mindnext: logoMindNext };
 
 export const CONFIG_ANUNCIOS = {
   ligado: true,

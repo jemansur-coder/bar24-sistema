@@ -104,3 +104,16 @@ Cliente / aparelhos fixos: `#mesa-<id>` (QR e tablet da mesa, `?quiosque=1` no t
 - **Segurança:** PIN validado no servidor, PINs de teste removidos, log de auditoria no banco.
 - **Offline** no app do garçom e impressora térmica (conta e pedidos).
 - Relatório noturno automático para o dono (WhatsApp/e-mail).
+
+## Servidor (dados compartilhados entre aparelhos)
+
+Caixa, cozinha, garçom e tablets das mesas usam o mesmo banco quando o sistema está publicado com servidor:
+
+- `api/estado.js`: `GET /api/estado?desde=N` devolve só as mudanças depois da versão N (ou o estado inteiro); `POST /api/estado` recebe as mudanças feitas numa tela.
+- `api/acao.js`: `POST /api/acao { acao, args, operador }` executa no servidor uma regra do sistema (`A.*` de `src/logica.js`). É a porta dos apps nativos (maquininha).
+- `api/login.js`: `POST /api/login { pin }` para apps nativos.
+- Regras em `src/logica.js` (as mesmas no navegador e no servidor); sincronização em `src/sync/patch.js`.
+
+**Configurar na Vercel:** em *Storage → Create Database → Postgres (Neon)* ligue o banco ao projeto (cria `DATABASE_URL`/`POSTGRES_URL`). As tabelas são criadas sozinhas no primeiro acesso. Opcional: variável `BAR24_CHAVE` com uma senha; cada aparelho é conectado abrindo uma vez o link do sistema com `?chave=SENHA`.
+
+Sem banco configurado o sistema continua funcionando como antes (dados no navegador). Para testar na rede local sem Vercel: `npm run build && npm run servidor` (grava em `.dados/`).

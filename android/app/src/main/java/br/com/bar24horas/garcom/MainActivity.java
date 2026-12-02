@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.util.Base64;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -89,15 +90,72 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Ponte(), "Android");
+        if (modoMesa()) {
+            web.addJavascriptInterface(new Brilho(), "fully"); // a vitrine baixa o brilho no descanso
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        }
         carregar();
         tratarRetorno(getIntent());
+        if (modoMesa() && prefs.getString("mesa", "").isEmpty()) configurar();
+    }
+
+    // Tablet da mesa: segurar o dedo 5 segundos no canto superior esquerdo abre as configurações.
+    private final Runnable abrirConfig = new Runnable() { public void run() { configurar(); } };
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (modoMesa()) {
+            float lim = 100 * getResources().getDisplayMetrics().density;
+            int a = ev.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN && ev.getX() < lim && ev.getY() < lim) ui.postDelayed(abrirConfig, 5000);
+            else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL
+                    || (a == android.view.MotionEvent.ACTION_MOVE && (ev.getX() > lim || ev.getY() > lim))) ui.removeCallbacks(abrirConfig);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    // Mesma API do Fully Kiosk usada pela vitrine (0 a 255).
+    class Brilho {
+        private volatile int atual = 160;
+
+        @JavascriptInterface
+        public int getScreenBrightness() { return atual; }
+
+        @JavascriptInterface
+        public void setScreenBrightness(final int v) {
+            atual = v;
+            ui.post(new Runnable() {
+                public void run() {
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.screenBrightness = v >= 160 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.01f, v / 255f);
+                    getWindow().setAttributes(lp);
+                }
+            });
+        }
+    }
+
+    // "garcom" (maquininha) ou "mesa" (tablet fixo da mesa). Vem de res/values*/strings.xml de cada versão.
+    private boolean modoMesa() {
+        return "mesa".equals(getString(R.string.modo));
+    }
+
+    private String rota() {
+        if (modoMesa()) {
+            String m = prefs.getString("mesa", "").trim().toLowerCase();
+            if (m.isEmpty()) m = "1";
+            if (m.matches("\\d+")) m = "m" + m;
+            return "mesa-" + m + "?quiosque=1";
+        }
+        return "garcom";
     }
 
     private void carregar() {
         String url = prefs.getString("url", "").trim();
         if (url.isEmpty()) url = URL_LOCAL;
-        if (!url.contains("#")) url = url + "#garcom";
-        web.loadUrl(url);
+        int h = url.indexOf('#');
+        if (h >= 0) url = url.substring(0, h);
+        web.loadUrl(url + "#" + rota());
     }
 
     static String mime(String p) {
@@ -294,6 +352,8 @@ public class MainActivity extends Activity {
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
 
+        final EditText mesa = modoMesa() ? campo(box, "Número da mesa deste tablet (ex.: 5)", prefs.getString("mesa", ""), false) : null;
+        if (mesa != null) mesa.setInputType(InputType.TYPE_CLASS_NUMBER);
         final EditText cid = campo(box, "Client ID (portal Cielo)", prefs.getString("clientId", ""), false);
         final EditText tok = campo(box, "Access Token (portal Cielo)", prefs.getString("accessToken", ""), true);
         final EditText mail = campo(box, "E-mail do estabelecimento", prefs.getString("email", ""), false);
@@ -304,12 +364,14 @@ public class MainActivity extends Activity {
         box.addView(teste);
 
         new AlertDialog.Builder(this)
-                .setTitle("Configurar maquininha")
+                .setTitle(modoMesa() ? "Configurar tablet da mesa" : "Configurar maquininha")
                 .setView(box)
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Salvar", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         String urlAntes = prefs.getString("url", "");
+                        String mesaAntes = prefs.getString("mesa", "");
+                        if (mesa != null) prefs.edit().putString("mesa", mesa.getText().toString().trim()).apply();
                         prefs.edit()
                                 .putString("clientId", cid.getText().toString().trim())
                                 .putString("accessToken", tok.getText().toString().trim())
@@ -318,7 +380,8 @@ public class MainActivity extends Activity {
                                 .putBoolean("modoTeste", teste.isChecked())
                                 .apply();
                         toast(modoTeste() ? "Salvo. Modo teste: nada será cobrado." : "Salvo. Cobranças vão para a Cielo.");
-                        if (!urlAntes.equals(url.getText().toString().trim())) carregar();
+                        if (!urlAntes.equals(url.getText().toString().trim())
+                                || (mesa != null && !mesaAntes.equals(mesa.getText().toString().trim()))) carregar();
                     }
                 })
                 .show();

@@ -1,6 +1,6 @@
 # Gera o APK do app do garçom (maquininha Cielo) a cada mudança no sistema ou na pasta android/.
 # O APK fica em "Actions" > execução > "Artifacts" > bar24-garcom-apk.
-name: APK do garçom (Cielo)
+name: APKs (garçom e mesa)
 
 on:
   workflow_dispatch:
@@ -23,4 +23,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bar24-garcom-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/*/debug/*.apk

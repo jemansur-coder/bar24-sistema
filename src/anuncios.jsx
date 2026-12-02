@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { A, useStore } from './store.jsx';
-import { LOGOS_FIXOS, anunciosNoAr } from './anunciosDados.js';
+import { anunciosNoAr } from './anunciosDados.js';
+import logoMindNext from './assets/mindnext.png';
+
+// logos que vêm junto com o sistema (o anúncio guarda só a chave, assim o endereço da imagem
+// continua certo depois de uma nova versão do site)
+export const LOGOS_FIXOS = { mindnext: logoMindNext };
 import { Logo } from './ui.jsx';
 import { QR } from './qr.jsx';
 
