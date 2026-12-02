@@ -1,7 +1,14 @@
 // Regras do sistema (sem React): usadas no navegador, no servidor (api/) e nos testes.
 import { ehFicha, novaSessaoFicha, precoFicha, saldoFichas, ultimaConferencia, usadasDesde } from './sinuca.js';
-import { seed, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
-export { seed };
+import { anunciosComHistorico, CONFIG_ANUNCIOS, diaHoje } from './anunciosDados.js';
+import { seed as seedBase, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
+// dados de exemplo + anúncios do tablet da mesa
+export function seed() {
+  const s = seedBase();
+  s.anuncios = anunciosComHistorico();
+  s.config.anuncios = { ...CONFIG_ANUNCIOS };
+  return s;
+}
 
 const NOVOS_USUARIOS = [
   { id: 'u-gilmar', nome: 'Gilmar', papel: 'Dono', pin: '5555', ativo: true },
@@ -51,6 +58,10 @@ export function migrar(s) {
   if (!s.movsEstoque) { const h = historicoEstoque(s.insumos); s.movsEstoque = h.movs; s.contagens = h.contagens; s.alertasEstoque = h.alertas; }
   if (s.config.limiteDivergencia == null) s.config.limiteDivergencia = 20;
   s.produtos.forEach((p) => { if (p.descricao === undefined) p.descricao = DESCRICOES[p.id] || ''; });
+  // anúncios do tablet da mesa (carrossel quando o tablet fica parado)
+  // troca a primeira lista de exemplo pela ordem pedida: Clínica CPX, MindNext, Mercadinho CPX, parceiro
+  if (!s.anuncios || (s.anuncios.some((a) => a.id === 'an-gelo' && a.exemplo) && !s.anuncios.some((a) => a.id === 'an-clinica-cpx'))) s.anuncios = anunciosComHistorico();
+  if (!s.config.anuncios) s.config.anuncios = { ...CONFIG_ANUNCIOS };
   return s;
 }
 
@@ -610,5 +621,30 @@ export const A = {
     }
     return ct.id;
   },
-};
 
+  // ---- anúncios do tablet da mesa ----
+  salvarAnuncio(d, an) {
+    const k = d.anuncios.findIndex((x) => x.id === an.id);
+    if (k >= 0) d.anuncios[k] = { ...d.anuncios[k], ...an }; else d.anuncios.push({ ...an, stats: {} });
+    A.log(d, (k >= 0 ? 'Anúncio alterado: ' : 'Anúncio novo: ') + an.empresa);
+  },
+  excluirAnuncio(d, id) {
+    const a = d.anuncios.find((x) => x.id === id); if (!a) return;
+    d.anuncios = d.anuncios.filter((x) => x.id !== id);
+    A.log(d, 'Anúncio excluído: ' + a.empresa);
+  },
+  moverAnuncio(d, id, dir) {
+    const k = d.anuncios.findIndex((x) => x.id === id); const j = k + dir;
+    if (k < 0 || j < 0 || j >= d.anuncios.length) return;
+    [d.anuncios[k], d.anuncios[j]] = [d.anuncios[j], d.anuncios[k]];
+  },
+  configAnuncios(d, cfg) { d.config.anuncios = { ...d.config.anuncios, ...cfg }; },
+  // tipo 0 = exibição no tablet, 1 = toque do cliente no anúncio
+  contarAnuncio(d, id, tipo = 0) {
+    const a = d.anuncios.find((x) => x.id === id); if (!a) return;
+    const dia = diaHoje(); a.stats = a.stats || {};
+    const v = a.stats[dia] || [0, 0]; v[tipo] += 1; a.stats[dia] = v;
+    // guarda só os últimos 90 dias
+    const dias = Object.keys(a.stats).sort(); if (dias.length > 90) dias.slice(0, dias.length - 90).forEach((x) => delete a.stats[x]);
+  },
+};
