@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bar 24 Garçom</string>
+    <!-- Fale Conosco (exigência GetNet): suporte do app -->
+    <string name="suporte_empresa" translatable="false">MindNext</string>
+    <string name="suporte_telefone" translatable="false">(21) 98363-9670</string>
+    <string name="suporte_email" translatable="false">jemansur@gmail.com</string>
+    <string name="suporte_horario" translatable="false">Segunda a sábado, das 9h às 18h</string>
+    <!-- endereço do sistema que já vem preenchido na primeira abertura -->
+    <string name="servidor_padrao" translatable="false">https://bar24-sistema.vercel.app</string>
+</resources>

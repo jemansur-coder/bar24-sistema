@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// App NATIVO do garçom (Bar 24 Horas) para a maquininha GetNet (Get Store).
+// Sem WebView: telas em Java puro, dados pelo servidor do sistema (/api/garcom, /api/acao, /api/login).
+// Requisitos GetNet atendidos: sem WebView/híbrido, sem tela cheia, sem Google Play Services,
+// só permissões INTERNET e ACCESS_NETWORK_STATE, <queries> com com.getnet.posdigital.service,
+// assinatura v1 + v2, Android 7.1 a 13, seção Fale Conosco.
+android {
+    namespace 'br.com.bar24horas.pos'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.com.bar24horas.garcom.getnet'
+        minSdk 22   // abaixo de 24 para o Gradle também gerar a assinatura v1 (exigência GetNet)
+        targetSdk 30
+        // A cada envio para a Get Store: aumente versionCode (obrigatório) e versionName.
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        release {
+            // Preencha com a chave do app (guarde-a: atualizações exigem a mesma chave).
+            // A GetNet exige assinatura v1 e v2.
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+
+    lint { abortOnError false }
+}
+
+dependencies {
+    // SDK de Hardware GetNet (impressora, nº de série), baixado do portal GetNet (menu Downloads)
+    implementation files('libs/libposdigital-2.1.0-release.aar')
+    // o SDK é escrito em Kotlin e precisa da biblioteca padrão
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+}

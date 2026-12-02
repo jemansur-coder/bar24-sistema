@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bar 24 Garçom</string>
+    <!-- garcom = maquininha do garçom; a versão "mesa" troca para mesa (app/src/mesa/res) -->
+    <string name="modo" translatable="false">garcom</string>
+</resources>
