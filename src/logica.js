@@ -262,6 +262,15 @@ export const A = {
       if (cl) { if (!cl.fiado) cl.desde = Date.now(); cl.fiado = Math.round((cl.fiado + valor) * 100) / 100; }
     }
   },
+  // pagamento aprovado na maquininha do garçom: lança e fecha a comanda se ficou quitada
+  receberNaMaquininha(d, comandaId, metodo, valor, nsu = null) {
+    const c = d.comandas.find((x) => x.id === comandaId); if (!c || c.status !== 'aberta') return { quitada: false };
+    A.pagar(d, comandaId, metodo, valor, null, nsu);
+    A.log(d, `Recebido ${brl(valor)} (${METODOS[metodo] || metodo}) na maquininha, comanda ${c.numero}${nsu ? ', NSU ' + nsu : ''} · ${quem()}`);
+    const quitada = totalComanda(c, d.config).falta <= 0.001;
+    if (quitada) A.fecharComanda(d, comandaId);
+    return { quitada };
+  },
   fecharComanda(d, comandaId, { nota = false, cpf = '' } = {}) {
     const c = d.comandas.find((x) => x.id === comandaId); if (!c) return;
     const t = totalComanda(c, d.config);

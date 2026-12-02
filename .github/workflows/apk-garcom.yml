@@ -5,7 +5,7 @@ name: APKs (garçom e mesa)
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**', 'src/**', 'package.json', '.github/workflows/apk-garcom.yml']
+    paths: ['android/**', 'android-getnet/**', 'src/**', 'package.json', '.github/workflows/apk-garcom.yml']
 
 jobs:
   apk:
@@ -24,3 +24,18 @@ jobs:
         with:
           name: bar24-garcom-apk
           path: android/app/build/outputs/apk/*/debug/*.apk
+
+  # App nativo do garçom para a maquininha GetNet (sem WebView)
+  apk-getnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Gerar APK nativo GetNet (debug)
+        working-directory: android-getnet
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bar24-garcom-getnet-apk
+          path: android-getnet/app/build/outputs/apk/debug/*.apk
