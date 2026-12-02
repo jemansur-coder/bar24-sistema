@@ -9,7 +9,7 @@ import path from 'node:path';
 import pg from 'pg';
 import { migrar, seed } from '../src/logica.js';
 
-const URL_BANCO = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const URL_BANCO = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL || '';
 const GUARDAR_OPS = 2000; // versões mantidas no histórico
 
 let pool = null;
