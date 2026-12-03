@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { A, desde, uid, useNow, useStore } from '../store.jsx';
 import { QR, linkPublico } from '../qr.jsx';
+import selo from '../assets/logo24-selo.png';
 
-const CARDAPIO = 'https://bar24.mindnext.com.br/cardapio';
+const CARDAPIO = 'https://bar24-sistema.vercel.app/cardapio';
 
 export default function QrCodes() {
   const { s, act } = useStore();
@@ -24,7 +25,7 @@ export default function QrCodes() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
         <div className="card col" style={{ alignItems: 'center', textAlign: 'center', borderColor: 'var(--accent)' }}>
           <b className="display" style={{ fontSize: 20 }}>Cardápio (só leitura)</b>
-          <QR texto={CARDAPIO} tamanho={160} titulo="QR Code do cardápio" />
+          <QR texto={CARDAPIO} tamanho={160} logo={selo} titulo="QR Code do cardápio" />
           <span className="small muted">{CARDAPIO.replace('https://', '')}</span>
           <div className="row wrap" style={{ justifyContent: 'center' }}><a className="btn sm" href="#cardapio">Ver cardápio</a><a className="btn sm primary" href="#imprimir-cardapio">Imprimir cartões</a></div>
         </div>
