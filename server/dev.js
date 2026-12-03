@@ -8,10 +8,11 @@ import estado from '../api/estado.js';
 import acao from '../api/acao.js';
 import login from '../api/login.js';
 import garcom from '../api/garcom.js';
+import cardapio from '../api/cardapio.js';
 
 const PORTA = Number(process.env.PORT || 5180);
 const DIST = path.resolve('dist');
-const ROTAS = { '/api/estado': estado, '/api/acao': acao, '/api/login': login, '/api/garcom': garcom };
+const ROTAS = { '/api/estado': estado, '/api/acao': acao, '/api/login': login, '/api/garcom': garcom, '/api/cardapio': cardapio };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 
 http.createServer((req, res) => {
