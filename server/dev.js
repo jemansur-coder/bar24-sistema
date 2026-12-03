@@ -11,10 +11,11 @@ import garcom from '../api/garcom.js';
 import ipLink from '../api/infinitepay/link.js';
 import ipWebhook from '../api/infinitepay/webhook.js';
 import ipRetorno from '../api/infinitepay/retorno.js';
+import cardapio from '../api/cardapio.js';
 
 const PORTA = Number(process.env.PORT || 5180);
 const DIST = path.resolve('dist');
-const ROTAS = { '/api/estado': estado, '/api/acao': acao, '/api/login': login, '/api/garcom': garcom,
+const ROTAS = { '/api/estado': estado, '/api/acao': acao, '/api/login': login, '/api/garcom': garcom, '/api/cardapio': cardapio,
   '/api/infinitepay/link': ipLink, '/api/infinitepay/webhook': ipWebhook, '/api/infinitepay/retorno': ipRetorno };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 
