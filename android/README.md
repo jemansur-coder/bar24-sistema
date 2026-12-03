@@ -6,6 +6,7 @@ O mesmo projeto gera duas versões:
 |---|---|---|---|
 | `garcom` | `br.com.bar24horas.garcom` | `#garcom` | maquininha Cielo Smart do garçom: cobra e imprime |
 | `mesa` | `br.com.bar24horas.mesa` | `#mesa-<n>?quiosque=1` | tablet fixo da mesa: cardápio, pedido e vitrine de anúncios |
+| `mesapay` | `br.com.bar24horas.mesa.infinitepay` | `#mesa-<n>?quiosque=1&pagar=infinitepay` | igual ao `mesa` + **Pagar minha conta** pela InfinitePay (Pix e crédito). O checkout abre numa janela por cima (`Android.abrirCheckout(url)`) e fecha sozinho quando o servidor confirma. Configuração no README principal |
 
 **Tablet da mesa:** na primeira abertura pede o número da mesa. Para mudar depois, segure o dedo 5 segundos no canto superior esquerdo. Fica em tela cheia, não apaga a tela e baixa o brilho quando a vitrine entra em descanso (mesma API `fully.setScreenBrightness` do Fully Kiosk).
 
@@ -24,8 +25,8 @@ O mesmo projeto gera duas versões:
 ## Gerar o APK
 
 - **Android Studio**: abra a pasta `android/` e use *Build → Generate Signed App Bundle / APK*. O Gradle roda `npm ci`/`npm run build` na raiz e copia o `dist` para o APK.
-- **Linha de comando**: `cd android && ./gradlew assembleGarcomDebug` ou `assembleMesaDebug` (precisa de Node 20+ e Android SDK).
-- **Sem Android SDK (Ubuntu)**: `VERSAO=mesa android/build-apk-sem-android-studio.sh` (ou `VERSAO=garcom`) usa as ferramentas do `apt` (aapt2, dx, apksigner).
+- **Linha de comando**: `cd android && ./gradlew assembleGarcomDebug` ou `assembleMesaDebug` / `assembleMesapayDebug` (precisa de Node 20+ e Android SDK).
+- **Sem Android SDK (Ubuntu)**: `VERSAO=mesa android/build-apk-sem-android-studio.sh` (ou `VERSAO=garcom`, `VERSAO=mesapay`) usa as ferramentas do `apt` (aapt2, dx, apksigner).
 - **GitHub**: o workflow `.github/workflows/apk-garcom.yml` gera o APK a cada push (aba *Actions → Artifacts*).
 
 Guarde a chave (keystore) usada para assinar: atualizações precisam da mesma chave.

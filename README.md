@@ -77,6 +77,26 @@ Código: regras e cálculos em `src/sinuca.js`; ações em `src/store.jsx` (`A.v
 ### Já existia (PR anterior)
 Pedido do tablet direto para cozinha/bar, caixa emite a conta e avisa o garçom, estoque anti-furto, turno de caixa com contagem cega, mapa do salão (trocar/juntar/transferir), fila de jogos por QR, telas de parede.
 
+### Pagamento pelo tablet da mesa (InfinitePay)
+
+Versão do APK **Bar 24 Mesa Pay** (`android/`, sabor `mesapay`, pacote `br.com.bar24horas.mesa.infinitepay`): na aba *Minha conta* o cliente toca em **Pagar minha conta** (ou paga só a parte dele) e paga com **Pix ou cartão de crédito** no checkout da InfinitePay, aqui no tablet ou pelo QR Code no próprio celular. Débito e aproximação não existem no checkout online: para eles, o garçom leva a maquininha.
+
+Como funciona ([documentação oficial](https://www.infinitepay.io/checkout-documentacao)):
+
+1. O tablet chama `POST /api/infinitepay/link` com a mesa. O servidor calcula o valor pela comanda e cria o link em `POST https://api.checkout.infinitepay.io/links` com `order_nsu` = `B24-<comanda>-<código>`, `redirect_url` = `/api/infinitepay/retorno` e `webhook_url` = `/api/infinitepay/webhook`.
+2. Quando o cliente paga, a InfinitePay chama o webhook. O servidor **não confia no aviso**: confere em `POST /payment_check` (handle + order_nsu + transaction_nsu + slug) e o valor tem que ser o do link.
+3. Confirmado, `A.checkoutPago` lança o pagamento no financeiro (Pix ou Cartão, com o NSU), fecha a comanda se ficou quitada e o tablet mostra **Pagamento aprovado**. Avisos repetidos não lançam duas vezes.
+
+**Configurar na Vercel** (*Settings → Environment Variables*, depois *Redeploy*). A chave fica só no servidor, nunca no APK:
+
+| Variável | O que é |
+|---|---|
+| `INFINITEPAY_HANDLE` | InfiniteTag da conta que recebe, sem o `$` (obrigatória) |
+| `INFINITEPAY_API_KEY` | chave `inchk_...` do app InfinitePay (recomendada: link de uso único, validade de 30 min e Pix ligado) |
+| `BAR24_URL_PUBLICA` | opcional, ex.: `https://bar24-sistema.vercel.app` (padrão: o endereço que recebeu o pedido) |
+
+No app InfinitePay, ative **Checkout integrado**. A InfinitePay não tem ambiente de teste: faça uma compra real de **R$ 1,00** (comanda com um item de R$ 1,00) e estorne pelo app.
+
 ## Estrutura
 
 ```

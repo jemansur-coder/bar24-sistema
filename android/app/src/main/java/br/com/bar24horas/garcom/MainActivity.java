@@ -2,6 +2,12 @@ package br.com.bar24horas.garcom;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.ViewGroup;
+import android.widget.Button;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -140,12 +146,95 @@ public class MainActivity extends Activity {
         return "mesa".equals(getString(R.string.modo));
     }
 
+    // versão "mesapay": o cliente paga a conta pelo tablet no checkout da InfinitePay
+    private boolean pagaInfinitePay() {
+        return "infinitepay".equals(getString(R.string.pagamento));
+    }
+
+    // ---------------------------------------------------------------- checkout InfinitePay
+    // Abre a página de pagamento da InfinitePay numa janela por cima do sistema. A página do sistema
+    // continua aberta por baixo, acompanhando o pagamento; quando o servidor confirma, ela chama
+    // fecharCheckout(). Nenhuma chave da InfinitePay fica no app: o link vem pronto do servidor.
+    private Dialog checkout = null;
+
+    void abrirCheckout(String url) {
+        if (url == null || !url.startsWith("https://")) return;
+        fecharCheckout();
+        final Dialog d = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(Color.WHITE);
+        LinearLayout barra = new LinearLayout(this);
+        barra.setOrientation(LinearLayout.HORIZONTAL);
+        barra.setGravity(Gravity.CENTER_VERTICAL);
+        barra.setBackgroundColor(Color.parseColor("#111214"));
+        int pad = (int) (12 * getResources().getDisplayMetrics().density);
+        barra.setPadding(pad, pad / 2, pad, pad / 2);
+        Button voltar = new Button(this);
+        voltar.setText("\u2190 Voltar para a conta");
+        voltar.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { fecharCheckout(); } });
+        barra.addView(voltar);
+        TextView tit = new TextView(this);
+        tit.setText("  Pagamento seguro \u00b7 InfinitePay");
+        tit.setTextColor(Color.WHITE);
+        tit.setTextSize(18);
+        barra.addView(tit);
+        box.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        final WebView w = new WebView(this);
+        WebSettings ws = w.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        w.setWebChromeClient(new WebChromeClient());
+        w.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String u) {
+                if (u.startsWith("https://") || u.startsWith("http://")) return false;
+                // links de app de banco (Pix) e afins: tenta abrir o app; se não houver, ignora
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { /* sem app */ }
+                return true;
+            }
+            @Override
+            public void onPageFinished(WebView view, String u) {
+                // página de retorno do nosso servidor: mostra o resultado e volta sozinho para a conta
+                if (u != null && u.contains("/api/infinitepay/retorno")) {
+                    ui.postDelayed(new Runnable() { public void run() { if (checkout == d) fecharCheckout(); } }, 6000);
+                }
+            }
+        });
+        box.addView(w, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        d.setContentView(box);
+        d.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            public boolean onKey(DialogInterface di, int code, KeyEvent ev) {
+                if (code != KeyEvent.KEYCODE_BACK || ev.getAction() != KeyEvent.ACTION_UP) return code == KeyEvent.KEYCODE_BACK;
+                if (w.canGoBack()) w.goBack(); else fecharCheckout();
+                return true;
+            }
+        });
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface di) {
+                w.destroy();
+                if (checkout == d) checkout = null;
+            }
+        });
+        checkout = d;
+        d.show();
+        d.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        w.loadUrl(url);
+    }
+
+    void fecharCheckout() {
+        Dialog d = checkout;
+        checkout = null;
+        if (d != null) { try { d.dismiss(); } catch (Exception e) { /* já fechada */ } }
+    }
+
     private String rota() {
         if (modoMesa()) {
             String m = prefs.getString("mesa", "").trim().toLowerCase();
             if (m.isEmpty()) m = "1";
             if (m.matches("\\d+")) m = "m" + m;
-            return "mesa-" + m + "?quiosque=1";
+            return "mesa-" + m + "?quiosque=1" + (pagaInfinitePay() ? "&pagar=infinitepay" : "");
         }
         return "garcom";
     }
@@ -415,6 +504,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void abrirCheckout(final String url) {
+            if (!pagaInfinitePay()) return;
+            ui.post(new Runnable() { public void run() { MainActivity.this.abrirCheckout(url); } });
+        }
+
+        @JavascriptInterface
+        public void fecharCheckout() {
+            ui.post(new Runnable() { public void run() { MainActivity.this.fecharCheckout(); } });
+        }
+
+        @JavascriptInterface
         public void configurar() {
             ui.post(new Runnable() { public void run() { MainActivity.this.configurar(); } });
         }
@@ -426,6 +526,7 @@ public class MainActivity extends Activity {
                 o.put("app", "bar24-garcom");
                 o.put("versao", "0.1.0");
                 o.put("adquirente", "cielo");
+                o.put("pagamento", pagaInfinitePay() ? "infinitepay" : "");
                 o.put("modoTeste", modoTeste());
                 return o.toString();
             } catch (Exception e) {

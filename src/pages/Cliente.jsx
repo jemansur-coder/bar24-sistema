@@ -5,6 +5,7 @@ import { Logo, Modal, TemaBtn, bip } from '../ui.jsx';
 import { QR } from '../qr.jsx';
 import { FotoProduto } from '../fotos.jsx';
 import { Repouso, Vitrine } from '../anuncios.jsx';
+import { PagarInfinitePay, pagaInfinitePay } from '../integracoes/infinitepay.jsx';
 
 // Telas do CLIENTE, abertas pelo QR Code da mesa (#mesa-m5) ou da fila de jogos (#fila).
 // Pensadas para celular.
@@ -127,12 +128,17 @@ function Conta({ mesa }) {
   const [pessoas, setPessoas] = useState(c?.pessoas || 2);
   const [outro, setOutro] = useState('');
   const [pagar, setPagar] = useState(null);
-  if (!c) return <div className="empty">Nenhuma conta aberta nesta mesa. Faça seu pedido pelo cardápio ou chame o garçom.</div>;
+  const [ipay, setIpay] = useState(null); // { comanda, valor }: pagamento InfinitePay em andamento
+  const ip = pagaInfinitePay();
+  const pagarIp = (valor) => setIpay({ comanda: c, valor });
+  const janelaIp = ipay && <PagarInfinitePay comanda={ipay.comanda} valor={ipay.valor} mesaNome={mesa.nome} onClose={() => setIpay(null)} />;
+  // a janela de pagamento continua aberta depois que a comanda fecha, para mostrar "Pagamento aprovado"
+  if (!c) return <>{janelaIp}<div className="empty">Nenhuma conta aberta nesta mesa. Faça seu pedido pelo cardápio ou chame o garçom.</div></>;
   const t = totalComanda(c, s.config);
   const pediu = c.contaPedida || s.chamados.some((x) => x.mesaId === mesa.id && x.motivo === 'conta' && !x.atendido);
   const parte = Math.min(t.falta, Math.ceil((t.total / pessoas) * 100) / 100);
   const vOutro = Math.min(t.falta, parseFloat(outro.replace(',', '.')) || 0);
-  return (
+  return (<>{janelaIp}
     <div className="col" style={{ gap: 16 }}>
       <div className="card col" style={{ gap: 0 }}>
         {c.itens.filter((i) => i.status !== 'pendente').map((i) => (
@@ -146,9 +152,11 @@ function Conta({ mesa }) {
           <div className="row between"><b>Falta pagar</b><b className="display num accent" style={{ fontSize: 24 }}>{brl(t.falta)}</b></div>
         </div>
       </div>
+      {ip && t.falta >= 1 && <button type="button" className="btn primary big" style={{ fontSize: 20 }} onClick={() => pagarIp(t.falta)}>Pagar minha conta · {brl(t.falta)}</button>}
+      {ip && t.falta > 0 && <span className="small muted" style={{ textAlign: 'center', marginTop: -8 }}>Pix ou cartão de crédito aqui no tablet. Débito ou aproximação: peça a conta ao garçom.</span>}
       {t.falta > 0 && (c.contaEmitidaEm
         ? <div className="card tight" style={{ borderColor: 'var(--ok)', background: 'var(--ok-soft)' }}><b className="ok">{c.contaEntregueEm ? 'Sua conta foi entregue. Pague com o garçom na maquininha ou no Pix aqui.' : 'Conta emitida pelo caixa. O garçom ' + c.garcom + ' já está trazendo.'}</b></div>
-        : <button type="button" className="btn primary big" disabled={pediu} onClick={() => act((d) => A.chamarGarcom(d, { mesaId: mesa.id, motivo: 'conta' }))}>{pediu ? 'Conta pedida, aguarde o garçom' : 'Pedir a conta'}</button>)}
+        : <button type="button" className={'btn big' + (ip ? '' : ' primary')} disabled={pediu} onClick={() => act((d) => A.chamarGarcom(d, { mesaId: mesa.id, motivo: 'conta' }))}>{pediu ? 'Conta pedida, aguarde o garçom' : 'Pedir a conta'}</button>)}
       {t.falta > 0 && (
         <div className="card col">
           <h2>Dividir a conta</h2>
@@ -161,17 +169,17 @@ function Conta({ mesa }) {
             </div>
           </div>
           <div className="row between"><span className="muted">Parte de cada um</span><b className="display num" style={{ fontSize: 22 }}>{brl(parte)}</b></div>
-          <button type="button" className="btn primary big" onClick={() => setPagar(parte)}>Pagar minha parte no Pix</button>
+          <button type="button" className="btn primary big" disabled={ip && parte < 1} onClick={() => (ip ? pagarIp(parte) : setPagar(parte))}>{ip ? 'Pagar minha parte' : 'Pagar minha parte no Pix'}</button>
           <div className="row" style={{ gap: 8 }}>
             <input className="input" inputMode="decimal" placeholder="Outro valor" aria-label="Pagar outro valor" value={outro} onChange={(e) => setOutro(e.target.value)} />
-            <button type="button" className="btn" disabled={!vOutro} onClick={() => setPagar(vOutro)}>Pagar</button>
+            <button type="button" className="btn" disabled={!vOutro || (ip && vOutro < 1)} onClick={() => (ip ? pagarIp(vOutro) : setPagar(vOutro))}>Pagar</button>
           </div>
-          <button type="button" className="btn ghost" onClick={() => setPagar(t.falta)}>Pagar tudo ({brl(t.falta)})</button>
+          {!ip && <button type="button" className="btn ghost" onClick={() => setPagar(t.falta)}>Pagar tudo ({brl(t.falta)})</button>}
         </div>
       )}
       {pagar && <PagarPix comanda={c} valor={pagar} onClose={() => setPagar(null)} />}
     </div>
-  );
+  </>);
 }
 
 export function FilaJogos() {
@@ -271,8 +279,10 @@ function useQuiosque(voltar) {
     const pedir = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch (e) { /* sem wake lock */ } };
     pedir();
     const vis = () => { if (document.visibilityState === 'visible') pedir(); };
-    let t = setTimeout(voltar, 120000);
-    const mexeu = () => { clearTimeout(t); t = setTimeout(voltar, 120000); };
+    // não volta ao cardápio com uma janela aberta (ex.: cliente pagando no checkout)
+    const talvez = () => (document.querySelector('.overlay') ? mexeu() : voltar());
+    let t = setTimeout(talvez, 120000);
+    const mexeu = () => { clearTimeout(t); t = setTimeout(talvez, 120000); };
     ['pointerdown', 'keydown', 'scroll'].forEach((ev) => window.addEventListener(ev, mexeu, { passive: true }));
     document.addEventListener('visibilitychange', vis);
     return () => { clearTimeout(t); ['pointerdown', 'keydown', 'scroll'].forEach((ev) => window.removeEventListener(ev, mexeu)); document.removeEventListener('visibilitychange', vis); try { lock?.release(); } catch (e) { /* ignora */ } };

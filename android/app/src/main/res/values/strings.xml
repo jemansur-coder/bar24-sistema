@@ -3,4 +3,6 @@
     <string name="app_name">Bar 24 Garçom</string>
     <!-- garcom = maquininha do garçom; a versão "mesa" troca para mesa (app/src/mesa/res) -->
     <string name="modo" translatable="false">garcom</string>
+    <!-- como o cliente paga pelo tablet: vazio = Pix de demonstração; infinitepay = checkout InfinitePay (versão mesapay) -->
+    <string name="pagamento" translatable="false"></string>
 </resources>

@@ -13,17 +13,20 @@ android {
         minSdk 24
         targetSdk 29
         // Para cada nova versão enviada à Cielo Store: aumente versionCode e versionName.
-        versionCode 3
-        versionName '0.3.0'
+        versionCode 4
+        versionName '0.4.0'
     }
 
     // Duas versões do mesmo app:
     //  garcom: maquininha do garçom (abre #garcom)
     //  mesa:   tablet fixo da mesa, com a vitrine de anúncios (abre #mesa-<n>?quiosque=1)
+    //  mesapay: igual ao mesa + pagamento da conta pelo tablet com a InfinitePay (abre ...&pagar=infinitepay)
     flavorDimensions 'uso'
     productFlavors {
         garcom { dimension 'uso'; applicationId 'br.com.bar24horas.garcom' }
         mesa   { dimension 'uso'; applicationId 'br.com.bar24horas.mesa' }
+        // tablet da mesa com o botão "Pagar minha conta" (checkout InfinitePay: Pix e crédito)
+        mesapay { dimension 'uso'; applicationId 'br.com.bar24horas.mesa.infinitepay' }
     }
 
     compileOptions {

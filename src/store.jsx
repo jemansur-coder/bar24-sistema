@@ -29,14 +29,14 @@ function save(s) {
 }
 
 // endereço da API: mesmo site por padrão; dá para apontar para outro com localStorage "bar24-api"
-function urlApi() {
+export function urlApi() {
   try { const u = localStorage.getItem('bar24-api'); if (u) return u.replace(/\/$/, ''); } catch (e) { /* ignora */ }
   // dentro dos apps Android (cópia do sistema embutida no APK) o servidor é o sistema publicado
   if (typeof location !== 'undefined' && location.hostname === 'app.bar24.local') return SERVIDOR_PADRAO;
   if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return new URL('api', location.href.split('#')[0].replace(/[^/]*$/, '')).href.replace(/\/$/, '');
   return null;
 }
-function cabecalhos() {
+export function cabecalhos() {
   const h = { 'Content-Type': 'application/json' };
   try { const k = localStorage.getItem('bar24-chave'); if (k) h['x-bar24-chave'] = k; } catch (e) { /* ignora */ }
   return h;
