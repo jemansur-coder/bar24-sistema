@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { A, desde, uid, useNow, useStore } from '../store.jsx';
 import { QR, linkPublico } from '../qr.jsx';
 
+const CARDAPIO = 'https://bar24.mindnext.com.br/cardapio';
+
 export default function QrCodes() {
   const { s, act } = useStore();
   const now = useNow(15000);
@@ -20,6 +22,12 @@ export default function QrCodes() {
         </section>
       )}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+        <div className="card col" style={{ alignItems: 'center', textAlign: 'center', borderColor: 'var(--accent)' }}>
+          <b className="display" style={{ fontSize: 20 }}>Cardápio (só leitura)</b>
+          <QR texto={CARDAPIO} tamanho={160} titulo="QR Code do cardápio" />
+          <span className="small muted">{CARDAPIO.replace('https://', '')}</span>
+          <div className="row wrap" style={{ justifyContent: 'center' }}><a className="btn sm" href="#cardapio">Ver cardápio</a><a className="btn sm primary" href="#imprimir-cardapio">Imprimir cartões</a></div>
+        </div>
         <div className="card col" style={{ alignItems: 'center', textAlign: 'center', borderColor: 'var(--felt)' }}>
           <b className="display" style={{ fontSize: 20 }}>Fila de jogos</b>
           <QR texto={linkPublico('fila')} tamanho={160} titulo="QR Code da fila de jogos" />

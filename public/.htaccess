@@ -1,0 +1,15 @@
+# Bar 24 Horas na HostGator: força HTTPS, abre o cardápio em /cardapio e guarda em cache os arquivos com hash
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# /cardapio/ -> /cardapio (os arquivos do site usam caminho relativo)
+RewriteRule ^cardapio/$ /cardapio [L,R=301]
+RewriteRule ^cardapio$ index.html [L]
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|png|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

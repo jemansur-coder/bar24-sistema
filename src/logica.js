@@ -1,7 +1,7 @@
 // Regras do sistema (sem React): usadas no navegador, no servidor (api/) e nos testes.
 import { ehFicha, novaSessaoFicha, precoFicha, saldoFichas, ultimaConferencia, usadasDesde } from './sinuca.js';
 import { anunciosComHistorico, CONFIG_ANUNCIOS, diaHoje } from './anunciosDados.js';
-import { seed as seedBase, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
+import { seed as seedBase, CATEGORIAS, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
 // dados de exemplo + anúncios do tablet da mesa
 export function seed() {
   const s = seedBase();
@@ -648,3 +648,13 @@ export const A = {
     const dias = Object.keys(a.stats).sort(); if (dias.length > 90) dias.slice(0, dias.length - 90).forEach((x) => delete a.stats[x]);
   },
 };
+
+// Cardápio público (página /cardapio pelo QR Code da mesa): só o que o cliente pode ver.
+export function cardapioPublico(s) {
+  const produtos = (s.produtos || []).filter((p) => p.ativo !== false).map((p) => ({
+    id: p.id, nome: p.nome, cat: p.cat, preco: p.preco, descricao: p.descricao || '', foto: p.foto || null, esgotado: !!p.esgotado,
+  }));
+  const usadas = new Set(produtos.map((p) => p.cat));
+  const categorias = [...CATEGORIAS.filter((c) => usadas.has(c)), ...[...usadas].filter((c) => !CATEGORIAS.includes(c))];
+  return { categorias, produtos, mesas: (s.mesasSalao || []).map((m) => ({ id: m.id, nome: m.nome })) };
+}
