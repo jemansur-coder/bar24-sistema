@@ -35,7 +35,7 @@ export function urlApi() {
   if (typeof location !== 'undefined' && location.hostname === 'app.bar24.local') return SERVIDOR_PADRAO;
   // cópia estática na hospedagem da MindNext (HostGator, sem /api própria): usa o mesmo servidor
   if (typeof location !== 'undefined' && /(^|\.)mindnext\.com\.br$/.test(location.hostname)) return SERVIDOR_PADRAO;
-  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return new URL('api', location.href.split(/[?#]/)[0].replace(/[^/]*$/, '')).href.replace(/\/$/, '');
+  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return new URL('api', location.href.split('#')[0].replace(/[^/]*$/, '')).href.replace(/\/$/, '');
   return null;
 }
 function cabecalhos() {
