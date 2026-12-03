@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { brl, cardapioPublico, urlApi, useStore } from '../store.jsx';
 import { FotoProduto } from '../fotos.jsx';
 import { QR } from '../qr.jsx';
-import logo from '../assets/bar24-logo.png';
-import logoNeg from '../assets/bar24-logo-negativa.png';
+import logo from '../assets/logo24-horiz-positiva.png';
+import logoNeg from '../assets/logo24-horiz-negativa.png';
+import selo from '../assets/logo24-selo.png';
 
 // Cardápio PÚBLICO, só leitura, aberto pelo QR Code colado na mesa: bar24.mindnext.com.br/cardapio
 // (também #cardapio). Com ?mesa=m3 mostra o nome da mesa no topo.
 // Lê do servidor por /api/cardapio (não precisa da chave do bar); sem servidor, usa os dados deste aparelho.
 
-const ENDERECO_CARDAPIO = 'https://bar24.mindnext.com.br/cardapio';
+const ENDERECO_CARDAPIO = 'https://bar24-sistema.vercel.app/cardapio';
 
 function parametro(nome) {
   const m = (window.location.search + window.location.hash).match(new RegExp('[?&]' + nome + '=([^&#]+)'));
@@ -146,7 +147,7 @@ export function CartoesCardapio() {
             <img src={logo} alt="Bar 24 Horas" className="cartao-logo" />
             <div className="cartao-titulo">Cardápio digital</div>
             <div className="cartao-sub">Aponte a câmera do celular</div>
-            <div className="cartao-qr"><QR texto={c.link} tamanho={230} titulo={'QR Code do cardápio' + (c.titulo ? ' · ' + c.titulo : '')} /></div>
+            <div className="cartao-qr"><QR texto={c.link} tamanho={230} logo={selo} titulo={'QR Code do cardápio' + (c.titulo ? ' · ' + c.titulo : '')} /></div>
             {c.titulo && <div className="cartao-mesa">{c.titulo}</div>}
             <div className="cartao-url">{c.link.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</div>
           </div>
