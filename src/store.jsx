@@ -29,7 +29,12 @@ function save(s) {
 }
 
 // endereço da API: mesmo site por padrão; dá para apontar para outro com localStorage "bar24-api"
-function urlApi() {
+function paginaPublicaCardapio() {
+  if (typeof location === 'undefined') return false;
+  return /\/cardapio\/?$/.test(location.pathname) || /^#\/?cardapio(\?|$)/.test(location.hash);
+}
+
+export function urlApi() {
   try { const u = localStorage.getItem('bar24-api'); if (u) return u.replace(/\/$/, ''); } catch (e) { /* ignora */ }
   // dentro dos apps Android (cópia do sistema embutida no APK) o servidor é o sistema publicado
   if (typeof location !== 'undefined' && location.hostname === 'app.bar24.local') return SERVIDOR_PADRAO;
@@ -122,6 +127,9 @@ export function StoreProvider({ children }) {
   conexaoRef.current = conexao;
 
   useEffect(() => {
+    // cardápio público (/cardapio): qualquer pessoa abre sem acesso ao sistema; não baixa os dados do bar,
+    // só o cardápio por /api/cardapio
+    if (paginaPublicaCardapio()) return undefined;
     let parar = false; let t = null;
     // começa com a cópia local do servidor (abre rápido e funciona sem internet), depois confirma
     try {

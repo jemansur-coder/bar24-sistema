@@ -18,6 +18,7 @@ import Financeiro from './pages/Financeiro.jsx';
 import Relatorio from './pages/Relatorio.jsx';
 import Usuarios from './pages/Usuarios.jsx';
 import QrCodes from './pages/QrCodes.jsx';
+import CardapioPublico, { CartoesCardapio } from './pages/CardapioPublico.jsx';
 import Anuncios from './pages/Anuncios.jsx';
 import Produtos from './pages/Produtos.jsx';
 import { ClienteFila, ClienteMesa } from './pages/Cliente.jsx';
@@ -238,6 +239,8 @@ function App() {
   const rota = useRota();
   if (rota === 'parede') return <ParedeTodas />;
   if (rota === 'fila') return <ClienteFila />;
+  if (rota === 'cardapio') return <CardapioPublico />;
+  if (rota === 'imprimir-cardapio') return <CartoesCardapio />;
   if (rota.startsWith('mesa-')) return <ClienteMesa mesaId={rota.slice(5)} />;
   if (rota.startsWith('parede-')) return <Parede id={rota.slice(7)} />;
   return <Equipe rota={rota} />;

@@ -378,3 +378,39 @@ textarea.input { height: auto; padding: 10px 12px; }
 .an-mini .an-slide, .an-previa .an-slide { border-radius: 12px; pointer-events: none; }
 .an-mini .an-slide { border-radius: 8px; }
 @media (max-width: 860px) { .an-editor { grid-template-columns: 1fr !important; } }
+
+/* ---------- cardápio público (/cardapio, aberto pelo QR Code da mesa) ---------- */
+.cardapio-pub { max-width: 640px; margin: 0 auto; padding: 0 16px 32px; min-height: 100vh; }
+.cp-topo { display: flex; align-items: center; gap: 12px; padding: 16px 0 8px; }
+.cp-logo { height: 56px; width: auto; flex: none; }
+.cp-barra { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.cp-barra .input { width: 100%; }
+.cp-cats { gap: 8px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.cp-cats .chip { flex: none; height: 36px; }
+.cp-secao { padding-top: 16px; }
+.cp-secao h2 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; margin: 0 0 4px; }
+.cp-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cp-item.esgotado b { color: var(--muted); }
+.cp-preco { font-weight: 700; font-size: 17px; }
+.cp-tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); }
+.cp-rodape { text-align: center; padding: 28px 0 8px; line-height: 1.6; }
+
+/* ---------- cartões com QR do cardápio para imprimir (#imprimir-cardapio) ---------- */
+.cartoes-pagina { background: var(--bg); min-height: 100vh; padding: 0 16px 24px; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; max-width: 760px; margin: 0 auto; }
+.cartao { background: #fff; color: #111214; border: 1px dashed #c9c9cc; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 14px; gap: 4px; break-inside: avoid; }
+.cartao-logo { height: 96px; width: auto; margin-bottom: 4px; }
+.cartao-titulo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; }
+.cartao-sub { font-size: 14px; color: #55575c; }
+.cartao-qr { padding: 10px; border: 3px solid #FFC21A; border-radius: 16px; margin: 8px 0; background: #fff; }
+.cartao-mesa { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; background: #111214; color: #FFC21A; padding: 2px 14px; border-radius: 8px; }
+.cartao-url { font-size: 12px; color: #55575c; margin-top: 4px; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body, .cartoes-pagina { background: #fff !important; padding: 0 !important; }
+  .nao-imprimir { display: none !important; }
+  .cartoes { grid-template-columns: 105mm 105mm; grid-auto-rows: 148.5mm; gap: 0; max-width: none; }
+  .cartao { border-radius: 0; border: 0.3mm dashed #bbb; height: 148.5mm; box-sizing: border-box; }
+  .cartao:nth-child(4n+1) { break-before: page; }
+  .cartao:first-child { break-before: auto; }
+}
