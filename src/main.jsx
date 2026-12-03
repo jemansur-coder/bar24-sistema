@@ -1,5 +1,6 @@
 import { StrictMode, useEffect, useRef, useState } from 'react';
 import { Logo, TemaBtn, bip } from './ui.jsx';
+import { Icone } from './icones.jsx';
 import { createRoot } from 'react-dom/client';
 import { ir, useRota } from './router.jsx';
 import './styles.css';
@@ -189,37 +190,43 @@ function Layout({ children }) {
     '': ticketsBar(s).length + avisosAbertos(s).filter((a) => a.status === 'aberto').length,
     'cozinha': s.comandas.reduce((a, c) => a + (c.status === 'aberta' ? new Set(c.itens.filter((i) => i.status === 'enviado' || i.status === 'preparo').map((i) => i.envio)).size : 0), 0),
   };
+  const nomeBadge = (n) => (n > 99 ? '99+' : n);
   return (
     <div className="app">
       <div className="mobilebar">
         <div className="row"><Logo size={30} /><b className="display">24 HORAS</b></div>
-        <button type="button" className="btn sm" onClick={() => setOpen(!open)} aria-expanded={open}>Menu</button>
+        <button type="button" className="btn sm" onClick={() => setOpen(!open)} aria-expanded={open}><Icone nome="menu" tamanho={18} />Menu</button>
       </div>
+      {open && <div className="side-fundo" onClick={() => setOpen(false)} aria-hidden="true" />}
       <nav className={'side' + (open ? ' open' : '')} aria-label="Menu principal">
-        <div className="brand"><Logo /><div><b>24 HORAS</b><span>BAR</span></div></div>
-        {NAV.map(([sec, todos]) => [sec, todos.filter(([to]) => podeVer(usuario, to))]).filter(([, items]) => items.length).map(([sec, items]) => (
-          <div key={sec} className="col" style={{ gap: 2 }}>
-            <div className="navsec">{sec.toUpperCase()}</div>
-            {items.map(([to, label]) => (
-              <a key={to} href={'#' + to} className={'nav' + (base === to ? ' active' : '')} aria-current={base === to ? 'page' : undefined}>
-                {label}{badges[to] ? <span className="badge">{badges[to]}</span> : null}
-              </a>
-            ))}
-          </div>
-        ))}
-        <div style={{ marginTop: 'auto', paddingTop: 16 }} className="col">
+        <div className="brand"><span className="brand-logo"><Logo size={34} /></span><div className="lbl"><b>24 HORAS</b><span>BAR</span></div></div>
+        <div className="side-itens">
+          {NAV.map(([sec, todos]) => [sec, todos.filter(([to]) => podeVer(usuario, to))]).filter(([, items]) => items.length).map(([sec, items]) => (
+            <div key={sec} className="navgrupo">
+              <div className="navsec"><span className="lbl">{sec.toUpperCase()}</span></div>
+              {items.map(([to, label], i) => (
+                <a key={to} href={'#' + to} style={{ '--i': i }} className={'nav' + (base === to ? ' active' : '')} aria-current={base === to ? 'page' : undefined} aria-label={label + (badges[to] ? ' (' + badges[to] + ')' : '')}>
+                  <span className="nav-ic"><Icone nome={to} />{badges[to] ? <span className="nav-dot">{nomeBadge(badges[to])}</span> : null}</span>
+                  <span className="lbl">{label}</span>
+                  {badges[to] ? <span className="badge">{badges[to]}</span> : null}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="side-rodape">
           <div className="userbox">
             <Avatar u={usuario} tamanho={34} />
-            <div className="col grow" style={{ gap: 0, minWidth: 0 }}><b>{usuario.nome}</b><span className="small muted">{usuario.papel}</span></div>
-            <button type="button" className="btn sm" onClick={sair}>Trocar</button>
+            <div className="col grow lbl" style={{ gap: 0, minWidth: 0 }}><b>{usuario.nome}</b><span className="small muted">{usuario.papel}</span></div>
+            <button type="button" className="btn sm ghost lbl" onClick={sair} title="Trocar de usuário" aria-label="Trocar de usuário"><Icone nome="sair" tamanho={18} /></button>
           </div>
-          <TemaBtn className="btn sm" />
+          <TemaBtn className="nav nav-tema" />
         </div>
       </nav>
-      <div className="grow" style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className="conteudo grow">
         <Alertas />
         {base !== 'cozinha' && <FaixaEsgotados />}
-        <main className="main">{children}</main>
+        <main className="main entra" key={base}>{children}</main>
       </div>
     </div>
   );
