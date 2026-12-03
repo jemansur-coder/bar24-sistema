@@ -33,6 +33,7 @@ export function migrar(s) {
     delete s.caixa.sangrias; delete s.caixa.suprimentos;
   }
   if (!s.turnos) s.turnos = [];
+  if (!s.checkouts) s.checkouts = [];
   // sinuca passou a ser controlada por ficha (partida), sem cronômetro
   s.mesas.forEach((m) => { if (m.sessao?.jogo === 'ficha' && m.sessao.fichas == null) { m.sessao.fichas = m.sessao.jogadores || 1; m.sessao.fim = null; m.sessao.fichaEm = m.sessao.inicio; } });
   // controle de fichas por mesa: vendidas x usadas, lançamentos, histórico e conferência do cofre
@@ -556,6 +557,43 @@ export const A = {
     const p = d.pagamentos[d.pagamentos.length - 1]; p.origem = 'Pix pelo celular · ' + (nome || 'cliente') + ' · Comanda ' + c.numero;
     c.pagamentos[c.pagamentos.length - 1].nome = nome;
     if (totalComanda(c, d.config).falta <= 0.001) A.fecharComanda(d, comandaId, { nota: true });
+  },
+  // ----- pagamento pelo tablet da mesa (checkout InfinitePay) -----
+  // O servidor cria o link na InfinitePay e registra aqui; quem dá a baixa é o webhook (ou o retorno
+  // do navegador), sempre depois de conferir o pagamento na própria InfinitePay (api/infinitepay/).
+  checkoutCriado(d, { pedido, comandaId, valor, url, validoAte = null }) {
+    d.checkouts = d.checkouts || [];
+    const c = d.comandas.find((x) => x.id === comandaId); if (!c) return null;
+    d.checkouts.unshift({ id: pedido, comandaId, comandaNum: c.numero, mesaId: c.mesaId, valor, url, status: 'aberto', criadoEm: Date.now(), validoAte });
+    d.checkouts = d.checkouts.slice(0, 200);
+    A.log(d, `Link de pagamento InfinitePay de ${brl(valor)} criado no tablet, comanda ${c.numero}`);
+    return pedido;
+  },
+  // pagamento confirmado pela InfinitePay: lança no financeiro e fecha a comanda se ficou quitada.
+  // Idempotente: a InfinitePay pode mandar o mesmo aviso mais de uma vez.
+  checkoutPago(d, pedido, { transacao, metodo, parcelas = 1, recibo = '', slug = '', valorPago = null } = {}) {
+    const ck = (d.checkouts || []).find((x) => x.id === pedido); if (!ck) return { ok: false, motivo: 'pedido-desconhecido' };
+    if (ck.status === 'pago') return { ok: true, repetido: true, quitada: true };
+    const c = d.comandas.find((x) => x.id === ck.comandaId);
+    const met = metodo === 'pix' ? 'pix' : 'cartao';
+    Object.assign(ck, { status: 'pago', pagoEm: Date.now(), transacao, metodo: met, parcelas, recibo, slug, valorPago });
+    const rotulo = `InfinitePay ${met === 'pix' ? 'Pix' : 'crédito' + (parcelas > 1 ? ' ' + parcelas + 'x' : '')}`;
+    if (!c || c.status !== 'aberta') {
+      // dinheiro entrou, mas a comanda já tinha sido fechada (ex.: pagou também com o garçom): lança e avisa
+      d.pagamentos.push({ id: uid('pg'), ts: Date.now(), metodo: met, valor: ck.valor, origem: rotulo + ' · Comanda ' + ck.comandaNum + ' (já estava fechada)', clienteId: null, tipo: 'venda', por: 'InfinitePay', ref: transacao });
+      A.log(d, `ATENÇÃO: pagamento InfinitePay de ${brl(ck.valor)} chegou com a comanda ${ck.comandaNum} já fechada. Conferir e estornar se for o caso.`);
+      return { ok: true, quitada: true, aviso: 'comanda-fechada' };
+    }
+    A.pagar(d, c.id, met, ck.valor, null, transacao);
+    c.pagamentos[c.pagamentos.length - 1].nome = 'tablet';
+    d.pagamentos[d.pagamentos.length - 1].origem = rotulo + ' pelo tablet · Comanda ' + c.numero;
+    d.pagamentos[d.pagamentos.length - 1].por = 'InfinitePay';
+    A.log(d, `Recebido ${brl(ck.valor)} (${rotulo}) pelo tablet da mesa, comanda ${c.numero}, NSU ${transacao}`);
+    const quitada = totalComanda(c, d.config).falta <= 0.001;
+    if (quitada) A.fecharComanda(d, c.id);
+    // outros links ainda abertos desta comanda deixam de valer
+    if (quitada) d.checkouts.forEach((x) => { if (x.comandaId === c.id && x.status === 'aberto') x.status = 'cancelado'; });
+    return { ok: true, quitada };
   },
   silenciar(d, mesaId) { const m = d.mesas.find((x) => x.id === mesaId); if (m?.sessao) m.sessao.visto = true; },
   gerarPedidosCompra(d, itens) {

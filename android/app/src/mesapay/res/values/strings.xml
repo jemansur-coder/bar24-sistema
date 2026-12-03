@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bar 24 Mesa Pay</string>
+    <string name="modo" translatable="false">mesa</string>
+    <string name="pagamento" translatable="false">infinitepay</string>
+</resources>

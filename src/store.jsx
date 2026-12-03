@@ -43,7 +43,7 @@ export function urlApi() {
   if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return new URL('api', location.href.split('#')[0].replace(/[^/]*$/, '')).href.replace(/\/$/, '');
   return null;
 }
-function cabecalhos() {
+export function cabecalhos() {
   const h = { 'Content-Type': 'application/json' };
   try { const k = localStorage.getItem('bar24-chave'); if (k) h['x-bar24-chave'] = k; } catch (e) { /* ignora */ }
   return h;

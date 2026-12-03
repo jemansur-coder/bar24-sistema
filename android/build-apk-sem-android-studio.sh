@@ -3,8 +3,9 @@
 #   sudo apt-get install android-sdk-build-tools android-sdk-platform-23 apksigner zipalign dalvik-exchange
 # O jeito "oficial" é abrir a pasta android/ no Android Studio (ou ./gradlew assembleRelease).
 #
-# Uso:  [VERSAO=garcom|mesa] android/build-apk-sem-android-studio.sh [chave.keystore] [senha]
+# Uso:  [VERSAO=garcom|mesa|mesapay] android/build-apk-sem-android-studio.sh [chave.keystore] [senha]
 #   VERSAO=garcom (padrão): maquininha do garçom.  VERSAO=mesa: tablet da mesa com a vitrine de anúncios.
+#   VERSAO=mesapay: tablet da mesa + "Pagar minha conta" pela InfinitePay.
 # Sem chave, cria uma chave de teste em android/build/teste.keystore.
 # ATENÇÃO: guarde a chave. Para atualizar o app já instalado, o novo APK tem que ser assinado com a MESMA chave.
 set -euo pipefail
