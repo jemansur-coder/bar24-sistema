@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { A, brl, desde, nomeCliente, prontosParaLevar, totalComanda, useNow, useStore } from '../store.jsx';
-import { CATEGORIAS } from '../seed.js';
+import { categoriasDe } from '../seed.js';
 import { FotoProduto } from '../fotos.jsx';
 import { Link, useRota } from '../router.jsx';
 import { useOperador } from '../sessao.jsx';
@@ -83,7 +83,7 @@ function CardapioDigital() {
     <section className="col">
       <label className="field">Buscar no cardápio<input className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou ingrediente" /></label>
       <div className="row wrap" style={{ gap: 8 }}>
-        {['Todos', ...CATEGORIAS].map((c) => <button key={c} type="button" className={'chip' + (!busca && cat === c ? ' on' : '')} onClick={() => { setCat(c); setBusca(''); }}>{c}</button>)}
+        {['Todos', ...categoriasDe(s.produtos)].map((c) => <button key={c} type="button" className={'chip' + (!busca && cat === c ? ' on' : '')} onClick={() => { setCat(c); setBusca(''); }}>{c}</button>)}
       </div>
       {nEsg > 0 && <span className="small bad"><b>{nEsg} produto(s) esgotado(s) agora</b> · avise o cliente antes de anotar</span>}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10 }}>

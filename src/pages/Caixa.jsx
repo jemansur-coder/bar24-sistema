@@ -5,7 +5,7 @@ import { useOperador } from '../sessao.jsx';
 import { AbrirTurno } from './Turno.jsx';
 import { EsgotadosModal } from '../esgotados.jsx';
 import { A, METODOS, brl, desde, ehGestor, hora, nomeCliente, quem, totalComanda, useNow, useStore } from '../store.jsx';
-import { CATEGORIAS } from '../seed.js';
+import { categoriasDe } from '../seed.js';
 import { Logo, Modal } from '../ui.jsx';
 import { FotoProduto } from '../fotos.jsx';
 
@@ -212,7 +212,9 @@ export function Pagamento({ comanda, onClose }) {
 
 export function Cardapio({ onAdd, qtdPorProduto = {} }) {
   const { s } = useStore();
-  const [cat, setCat] = useState('Lanches');
+  const cats = categoriasDe(s.produtos);
+  const [catEscolhida, setCat] = useState('Lanches');
+  const cat = cats.includes(catEscolhida) ? catEscolhida : cats[0];
   const [busca, setBusca] = useState('');
   const [esgModal, setEsgModal] = useState(false);
   const lista = useMemo(() => s.produtos.filter((p) => p.ativo && (busca ? p.nome.toLowerCase().includes(busca.toLowerCase()) : p.cat === cat)), [s.produtos, cat, busca]);
@@ -227,7 +229,7 @@ export function Cardapio({ onAdd, qtdPorProduto = {} }) {
       </div>
       {esgModal && <EsgotadosModal onClose={() => setEsgModal(false)} />}
       <div className="row wrap" style={{ gap: 8 }}>
-        {CATEGORIAS.map((c) => <button key={c} type="button" className={'chip' + (!busca && cat === c ? ' on' : '')} onClick={() => { setCat(c); setBusca(''); }}>{c}</button>)}
+        {cats.map((c) => <button key={c} type="button" className={'chip' + (!busca && cat === c ? ' on' : '')} onClick={() => { setCat(c); setBusca(''); }}>{c}</button>)}
       </div>
       <div className="prods">
         {lista.map((p) => (

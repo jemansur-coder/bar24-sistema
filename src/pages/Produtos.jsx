@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { brl, uid, useStore } from '../store.jsx';
-import { CATEGORIAS } from '../seed.js';
+import { CATEGORIAS, CATEGORIAS_COZINHA, categoriasDe } from '../seed.js';
 import { Modal } from '../ui.jsx';
 import { FotoProduto } from '../fotos.jsx';
 
@@ -28,7 +28,7 @@ function reduzirFoto(arquivo, lado = 480) {
   });
 }
 
-const COZINHA = ['Lanches', 'Porções', 'Pratos'];
+const COZINHA = CATEGORIAS_COZINHA;
 
 export default function Produtos() {
   const { s, act } = useStore();
@@ -64,7 +64,7 @@ export default function Produtos() {
         <button type="button" className="btn primary" onClick={() => setEd({ nome: '', cat: cat === 'Todos' ? CATEGORIAS[0] : cat, preco: '', descricao: '', ativo: true })}>+ Novo produto</button>
       </div>
       <div className="row wrap" style={{ gap: 8, marginBottom: 16 }}>
-        {['Todos', ...CATEGORIAS].map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
+        {['Todos', ...categoriasDe(s.produtos.map((p) => ({ ...p, ativo: true })))].map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
         {lista.map((p) => (
@@ -97,7 +97,7 @@ export default function Produtos() {
           <label className="field">Descrição curta (aparece no cardápio do cliente)<input className="input" value={ed.descricao || ''} placeholder="Ex.: pão, hambúrguer, queijo, bacon e ovo" onChange={(e) => setEd({ ...ed, descricao: e.target.value })} /></label>
           <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <label className="field">Categoria
-              <select className="input" value={ed.cat} onChange={(e) => setEd({ ...ed, cat: e.target.value })}>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select>
+              <select className="input" value={ed.cat} onChange={(e) => setEd({ ...ed, cat: e.target.value })}>{[...new Set([...CATEGORIAS, ...categoriasDe(s.produtos), ed.cat].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}</select>
             </label>
             <label className="field">Preço (R$)<input className="input" inputMode="decimal" value={ed.preco} onChange={(e) => setEd({ ...ed, preco: e.target.value })} /></label>
           </div>

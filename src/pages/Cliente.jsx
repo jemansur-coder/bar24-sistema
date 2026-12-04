@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { A, brl, estadoMesa, relogioMesa, totalComanda, useNow, useStore } from '../store.jsx';
-import { CATEGORIAS } from '../seed.js';
+import { categoriasDe } from '../seed.js';
 import { Logo, Modal, TemaBtn, bip } from '../ui.jsx';
 import { QR } from '../qr.jsx';
 import { FotoProduto } from '../fotos.jsx';
@@ -29,7 +29,9 @@ function Topo({ titulo, sub }) {
 
 function Cardapio({ mesa, carrinho, setCarrinho }) {
   const { s, act } = useStore();
-  const [cat, setCat] = useState(CATEGORIAS[0]);
+  const cats = categoriasDe(s.produtos);
+  const [catEscolhida, setCat] = useState(null);
+  const cat = cats.includes(catEscolhida) ? catEscolhida : cats[0];
   const [enviado, setEnviado] = useState('');
   const pend = s.chamados.filter((c) => c.mesaId === mesa.id && !c.atendido);
   const itens = Object.entries(carrinho).filter(([pid, q]) => q > 0 && !s.produtos.find((p) => p.id === pid)?.esgotado);
@@ -50,7 +52,7 @@ function Cardapio({ mesa, carrinho, setCarrinho }) {
       {(enviado || pend.length > 0) && <div className="card tight" style={{ borderColor: 'var(--ok)', background: 'var(--ok-soft)' }}><b className="ok">{enviado || 'Garçom chamado, já está vindo.'}</b></div>}
       <SeusPedidos mesa={mesa} />
       <div className="row" style={{ gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-        {CATEGORIAS.map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} style={{ flex: 'none' }} onClick={() => setCat(c)}>{c}</button>)}
+        {cats.map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} style={{ flex: 'none' }} onClick={() => setCat(c)}>{c}</button>)}
       </div>
       <div className="col" style={{ gap: 0 }}>
         {s.produtos.filter((p) => p.ativo && p.cat === cat).map((p) => (

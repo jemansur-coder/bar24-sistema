@@ -9,6 +9,17 @@ const FUNDOS = {
   Cervejas: ['#2A1A08', '#8A6216'],
   Doses: ['#2A1508', '#5C3010'],
   'Sem álcool': ['#0E1F33', '#1D4F80'],
+  'Bebidas sem álcool': ['#0E1F33', '#1D4F80'],
+  'Sugestão do Chef': ['#2A1A0E', '#6B3A1A'],
+  Adicionais: ['#2A2410', '#6A5A1E'],
+  Doces: ['#2E0F24', '#7A2A5C'],
+  Chocolates: ['#24140A', '#5A341A'],
+  'Cachaça': ['#2A2408', '#6E5E14'],
+  Whisky: ['#2A1508', '#6E3A12'],
+  Espumante: ['#1E1E10', '#5E5A2A'],
+  Licor: ['#2A1010', '#6A2424'],
+  Vodka: ['#101A2A', '#2E4C8C'],
+  Gin: ['#0E2420', '#1F5E52'],
 };
 
 function Pao({ y = 0, top }) {
@@ -177,6 +188,14 @@ function porCategoria(cat) {
   if (cat === 'Pratos') return <Prato />;
   if (cat === 'Cervejas') return <LongNeck vidro="#5A2E0E" rotulo="#FFC21A" texto="CERVEJA" />;
   if (cat === 'Doses') return <Dose liquido="#C4741C" rotulo="#1A1A1A" />;
+  if (cat === 'Sugestão do Chef' || cat === 'Adicionais') return <Prato />;
+  if (cat === 'Whisky' || cat === 'Licor') return <Garrafa600 rotulo="#1A1A1A" texto={cat.toUpperCase()} cor="#C4741C" />;
+  if (cat === 'Cachaça') return <Garrafa600 rotulo="#3F6B2A" texto="CACHAÇA" cor="#E8D27A" />;
+  if (cat === 'Vodka') return <Garrafa600 rotulo="#2E4C8C" texto="VODKA" cor="#fff" />;
+  if (cat === 'Gin') return <Garrafa600 rotulo="#1F5E52" texto="GIN" cor="#fff" />;
+  if (cat === 'Espumante') return <Garrafa600 rotulo="#C9A227" texto="BRUT" cor="#111" />;
+  if (cat === 'Doces' || cat === 'Chocolates') return <Lata cor="#5A341A" faixa="#FFC21A" texto={cat === 'Doces' ? 'BALA' : 'CHOCO'} txtCor="#111214" mini />;
+  if (cat === 'Bebidas sem álcool' || cat === 'Sem álcool') return <Lata cor="#1D4F80" faixa="#FFC21A" texto="BEBIDA" txtCor="#111214" />;
   return <Lata cor="#52525B" faixa="#FFC21A" texto="BEBIDA" txtCor="#111214" />;
 }
 
