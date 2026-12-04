@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { brl, uid, useStore } from '../store.jsx';
-import { CATEGORIAS } from '../seed.js';
+import { CATEGORIAS, CATEGORIAS_COZINHA, categoriasDe } from '../seed.js';
 import { Modal } from '../ui.jsx';
 import { FotoProduto } from '../fotos.jsx';
 
@@ -28,13 +28,14 @@ function reduzirFoto(arquivo, lado = 480) {
   });
 }
 
-const COZINHA = ['Lanches', 'Porções', 'Pratos'];
+const COZINHA = CATEGORIAS_COZINHA;
 
 export default function Produtos() {
   const { s, act } = useStore();
   const [cat, setCat] = useState('Todos');
   const [ed, setEd] = useState(null);
   const [erro, setErro] = useState('');
+  const [apagar, setApagar] = useState(false);
   const arquivo = useRef(null);
   const lista = s.produtos.filter((p) => cat === 'Todos' || p.cat === cat);
   const comFoto = s.produtos.filter((p) => p.foto).length;
@@ -64,7 +65,7 @@ export default function Produtos() {
         <button type="button" className="btn primary" onClick={() => setEd({ nome: '', cat: cat === 'Todos' ? CATEGORIAS[0] : cat, preco: '', descricao: '', ativo: true })}>+ Novo produto</button>
       </div>
       <div className="row wrap" style={{ gap: 8, marginBottom: 16 }}>
-        {['Todos', ...CATEGORIAS].map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
+        {['Todos', ...categoriasDe(s.produtos.map((p) => ({ ...p, ativo: true })))].map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
         {lista.map((p) => (
@@ -82,7 +83,7 @@ export default function Produtos() {
         ))}
       </div>
       {ed && (
-        <Modal titulo={ed.id ? 'Editar produto' : 'Novo produto'} onClose={() => setEd(null)}>
+        <Modal titulo={ed.id ? 'Editar produto' : 'Novo produto'} onClose={() => { setEd(null); setApagar(false); }}>
           <div className="row" style={{ gap: 16, alignItems: 'flex-start' }}>
             <FotoProduto produto={ed} tamanho={120} raio={14} />
             <div className="col" style={{ gap: 8 }}>
@@ -97,13 +98,26 @@ export default function Produtos() {
           <label className="field">Descrição curta (aparece no cardápio do cliente)<input className="input" value={ed.descricao || ''} placeholder="Ex.: pão, hambúrguer, queijo, bacon e ovo" onChange={(e) => setEd({ ...ed, descricao: e.target.value })} /></label>
           <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <label className="field">Categoria
-              <select className="input" value={ed.cat} onChange={(e) => setEd({ ...ed, cat: e.target.value })}>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select>
+              <select className="input" value={ed.cat} onChange={(e) => setEd({ ...ed, cat: e.target.value })}>{[...new Set([...CATEGORIAS, ...categoriasDe(s.produtos), ed.cat].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}</select>
             </label>
             <label className="field">Preço (R$)<input className="input" inputMode="decimal" value={ed.preco} onChange={(e) => setEd({ ...ed, preco: e.target.value })} /></label>
           </div>
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={ed.ativo} onChange={(e) => setEd({ ...ed, ativo: e.target.checked })} /> Aparece no cardápio</label>
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={!!ed.esgotado} onChange={(e) => setEd({ ...ed, esgotado: e.target.checked })} /> Esgotado agora</label>
           <button type="button" className="btn primary big" disabled={!ed.nome.trim()} onClick={salvar}>Salvar</button>
+          {ed.id && !apagar && (
+            <button type="button" className="btn ghost" style={{ color: 'var(--bad)' }} onClick={() => setApagar(true)}>Excluir produto de vez</button>
+          )}
+          {ed.id && apagar && (
+            <div className="col" style={{ gap: 8, padding: 12, border: '1px solid var(--bad)', borderRadius: 12 }}>
+              <b>Excluir “{ed.nome}” de vez?</b>
+              <span className="small muted">Ele some do cardápio, do caixa, do garçom, do tablet e desta lista. As comandas antigas continuam mostrando o nome e o preço de quando foi vendido. Para só tirar do cardápio por um tempo, desmarque “Aparece no cardápio”.</span>
+              <div className="row" style={{ gap: 8 }}>
+                <button type="button" className="btn" onClick={() => setApagar(false)}>Não, voltar</button>
+                <button type="button" className="btn" style={{ background: 'var(--bad)', color: '#fff', borderColor: 'var(--bad)' }} onClick={() => { const id = ed.id; act((d) => { d.produtos = d.produtos.filter((x) => x.id !== id); }); setApagar(false); setEd(null); }}>Sim, excluir</button>
+              </div>
+            </div>
+          )}
         </Modal>
       )}
     </>

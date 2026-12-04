@@ -1,6 +1,7 @@
 // Regras do sistema (sem React): usadas no navegador, no servidor (api/) e nos testes.
 import { ehFicha, novaSessaoFicha, precoFicha, saldoFichas, ultimaConferencia, usadasDesde } from './sinuca.js';
 import { anunciosComHistorico, CONFIG_ANUNCIOS, diaHoje } from './anunciosDados.js';
+import { aplicarCatalogo } from './catalogo.js';
 import { seed as seedBase, CATEGORIAS, TIPOS_JOGO, MESAS_SALAO, DESCRICOES, completarInsumos, historicoEstoque, MOTIVOS_SAIDA } from './seed.js';
 // dados de exemplo + anúncios do tablet da mesa
 export function seed() {
@@ -62,6 +63,8 @@ export function migrar(s) {
   // troca a primeira lista de exemplo pela ordem pedida: Clínica CPX, MindNext, Mercadinho CPX, parceiro
   if (!s.anuncios || (s.anuncios.some((a) => a.id === 'an-gelo' && a.exemplo) && !s.anuncios.some((a) => a.id === 'an-clinica-cpx'))) s.anuncios = anunciosComHistorico();
   if (!s.config.anuncios) s.config.anuncios = { ...CONFIG_ANUNCIOS };
+  // catálogo real do bar (produtos e preços do sistema antigo), aplicado uma vez
+  aplicarCatalogo(s);
   return s;
 }
 

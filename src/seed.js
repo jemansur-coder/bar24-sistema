@@ -2,7 +2,8 @@
 const MIN = 60 * 1000;
 const DIA = 24 * 60 * MIN;
 
-export const CATEGORIAS = ['Lanches', 'Porções', 'Pratos', 'Cervejas', 'Doses', 'Sem álcool'];
+// categorias e catálogo real ficam em catalogo.js
+export { CATEGORIAS, CATEGORIAS_COZINHA, categoriasDe } from './catalogo.js';
 
 export const DESCRICOES = {
   'x-tudo': 'Pão, hambúrguer, queijo, bacon, ovo, alface e tomate',
