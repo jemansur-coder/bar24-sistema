@@ -35,6 +35,7 @@ export default function Produtos() {
   const [cat, setCat] = useState('Todos');
   const [ed, setEd] = useState(null);
   const [erro, setErro] = useState('');
+  const [apagar, setApagar] = useState(false);
   const arquivo = useRef(null);
   const lista = s.produtos.filter((p) => cat === 'Todos' || p.cat === cat);
   const comFoto = s.produtos.filter((p) => p.foto).length;
@@ -82,7 +83,7 @@ export default function Produtos() {
         ))}
       </div>
       {ed && (
-        <Modal titulo={ed.id ? 'Editar produto' : 'Novo produto'} onClose={() => setEd(null)}>
+        <Modal titulo={ed.id ? 'Editar produto' : 'Novo produto'} onClose={() => { setEd(null); setApagar(false); }}>
           <div className="row" style={{ gap: 16, alignItems: 'flex-start' }}>
             <FotoProduto produto={ed} tamanho={120} raio={14} />
             <div className="col" style={{ gap: 8 }}>
@@ -104,6 +105,19 @@ export default function Produtos() {
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={ed.ativo} onChange={(e) => setEd({ ...ed, ativo: e.target.checked })} /> Aparece no cardápio</label>
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={!!ed.esgotado} onChange={(e) => setEd({ ...ed, esgotado: e.target.checked })} /> Esgotado agora</label>
           <button type="button" className="btn primary big" disabled={!ed.nome.trim()} onClick={salvar}>Salvar</button>
+          {ed.id && !apagar && (
+            <button type="button" className="btn ghost" style={{ color: 'var(--bad)' }} onClick={() => setApagar(true)}>Excluir produto de vez</button>
+          )}
+          {ed.id && apagar && (
+            <div className="col" style={{ gap: 8, padding: 12, border: '1px solid var(--bad)', borderRadius: 12 }}>
+              <b>Excluir “{ed.nome}” de vez?</b>
+              <span className="small muted">Ele some do cardápio, do caixa, do garçom, do tablet e desta lista. As comandas antigas continuam mostrando o nome e o preço de quando foi vendido. Para só tirar do cardápio por um tempo, desmarque “Aparece no cardápio”.</span>
+              <div className="row" style={{ gap: 8 }}>
+                <button type="button" className="btn" onClick={() => setApagar(false)}>Não, voltar</button>
+                <button type="button" className="btn" style={{ background: 'var(--bad)', color: '#fff', borderColor: 'var(--bad)' }} onClick={() => { const id = ed.id; act((d) => { d.produtos = d.produtos.filter((x) => x.id !== id); }); setApagar(false); setEd(null); }}>Sim, excluir</button>
+              </div>
+            </div>
+          )}
         </Modal>
       )}
     </>
