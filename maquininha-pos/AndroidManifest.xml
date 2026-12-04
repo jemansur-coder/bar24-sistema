@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App do garçom (Bar 24 Horas) para a maquininha Android da Get Store. Nativo (Java), SEM WebView.
+     Só as permissões necessárias: nenhuma da lista proibida (WAKE_LOCK, SYSTEM_ALERT_WINDOW, QUERY_ALL_PACKAGES etc.).
+     @PACOTE@, @VCODE@, @VNAME@ e @CLEARTEXT@ são preenchidos pelo gerar-apk.sh -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="@PACOTE@" android:versionCode="@VCODE@" android:versionName="@VNAME@">
+
+    <!-- minSdk 22 (exigido pelo SDK de Hardware), alvo Android 11; roda em 7.1, 10, 11, 13, 14 e 15 -->
+    <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="30" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- SDK de Hardware (impressora e nº de série) -->
+    <uses-permission android:name="com.getnet.posdigital.service.POSDIGITAL" />
+
+    <!-- Android 11+: visibilidade do serviço do SDK e do app de Pagamento (deeplinks getnet://) -->
+    <queries>
+        <package android:name="com.getnet.posdigital.service" />
+        <package android:name="com.usdk.apiservice" />
+        <package android:name="com.pagonxt.hal.platform" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="getnet" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="@CLEARTEXT@"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name="br.com.bar24horas.garcom.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

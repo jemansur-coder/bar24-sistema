@@ -1,0 +1,18 @@
+App do garçom para a maquininha da Get Store (Bar 24 Garçom 1.7.0, versionCode 13)
+
+Base: o app do garçom de produção 1.6.2 (pasta maquininha/ do servidor da VPS), com a parte de cobrança
+trocada para o POS da Get Store:
+- Maquininha.java: cobrança pelo deeplink getnet://pagamento/v3/payment e Consulta Status (getnet://pagamento/v1/checkstatus)
+- GetnetSdk.java: SDK de Hardware (libs/libposdigital-2.1.0-release.aar): impressora e nº de série
+- Suporte.java: contatos do Fale Conosco
+- Não tem nenhuma referência a Cielo (a Getnet proíbe comunicação com concorrentes).
+
+Servidor: SERVIDOR do app.conf (https://bar24.mindnext.com.br/api). Usa as mesmas rotas do app 1.6.2: nada muda no servidor.
+
+Gerar:
+  ./gerar-apk.sh teste   (celular: simula pagamento, deixa trocar servidor)
+  CHAVES=/caminho/da/chave ./gerar-apk.sh loja    (versão para a Get Store; assina v1+v2)
+Na VPS: copie esta pasta para /home/bar24/apps/bar24-servidor/maquininha-pos e rode
+  docker run --rm -v "$PWD/maquininha-pos":/app -v /home/bar24/chaves:/chaves bar24-apk loja
+(coloque antes a garcom-pos.keystore e a garcom-pos.senha em /home/bar24/chaves).
+A cada versão nova: aumente VERSAO_CODIGO no app.conf (sempre maior, mesmo em correções).
